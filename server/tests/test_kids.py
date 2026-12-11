@@ -52,38 +52,54 @@ def test_parse_age_tabs():
     assert ks.parse_age_tabs(squashed)["_nlcy_normal0802"] == "초등 저학년"
 
 
-def test_scrape_walks_ages_years_pages_and_merges_ages():
+YEARS_HTML = HTML.replace("</body>", '<select id="recYear"><option value="">전체</option>'
+                          '<option value="2026">2026</option><option value="2025">2025</option></select></body>')
+
+
+def test_parse_years():
+    assert ks.parse_years(YEARS_HTML) == [2026, 2025]
+    assert ks.parse_years(HTML) == []
+
+
+def test_scrape_reads_each_age_tab_once_for_all_years():
     calls = []
 
     def get(params):
         calls.append(params)
-        if not params:
-            return HTML
-        # 첫 페이지만 책이 있고 둘째 페이지는 같은 책(사이트가 마지막 페이지를 되풀이) → 멈춘다
-        return HTML if params["page"] == 1 and params["schOpt2"].startswith("2026") else ""
+        return YEARS_HTML
 
-    import server.kids_scraper as mod
-    real = mod.datetime
-    mod.datetime = type("D", (), {"now": staticmethod(lambda: real(2026, 12, 1))})
-    try:
-        out = ks.scrape(1, get=get, delay=0)
-    finally:
-        mod.datetime = real
+    out = ks.scrape(get=get, delay=0)
+    assert len(calls) == 3                                       # 첫 화면 + 탭 2개 (쪽 나눔 없음)
+    assert {c["schOpt2"] for c in calls[1:]} == {"-"}
     assert len(out["books"]) == 2
-    assert out["books"][0]["ages"] == ["유아", "초등 저학년"]      # 두 연령 탭에 나온 책은 하나로
-    assert {c.get("schBdcode") for c in calls[1:]} == {"_nlcy_normal0801", "_nlcy_normal0802"}
+    assert out["books"][0]["ages"] == ["유아", "초등 저학년"]      # 두 탭에 나온 책은 하나로
+    assert out["range"] == "2026-11~2026-12"
 
 
-def test_scrape_skips_failed_pages_and_bad_first_page():
+def test_scrape_falls_back_to_years_when_all_is_empty():
+    def get(params):
+        if not params:
+            return YEARS_HTML
+        if params["schOpt2"] == "-":
+            return "" if params["schBdcode"].endswith("0802") else HTML
+        return HTML if params["schOpt2"] == "2025-" else ""
+
+    calls = []
+    out = ks.scrape(get=lambda p: (calls.append(p), get(p))[1], delay=0)
+    assert [c["schOpt2"] for c in calls[1:]] == ["-", "-", "2026-", "2025-"]
+    assert out["books"][0]["ages"] == ["유아", "초등 저학년"]
+
+
+def test_scrape_survives_failures():
     def get(params):
         if not params or params["schBdcode"].endswith("0802"):
             raise ConnectionError("끊김")
-        return HTML if params["page"] == 1 else ""
+        return HTML
 
-    out = ks.scrape(1, get=get, delay=0)
+    out = ks.scrape(get=get, delay=0)
     assert len(out["books"]) == 2                       # 기본 연령 탭으로 계속 읽었다
-    assert out["failures"] == 2                         # 첫 페이지 + 초등 저학년 탭
     assert out["books"][0]["ages"] == ["유아", "초등 고학년", "청소년", "기타"]
+    assert out["failures"] >= 2
 
 
 def test_refresh_keeps_cache_when_site_returns_nothing(tmp_path, monkeypatch):
@@ -156,7 +172,7 @@ def api(st, monkeypatch):
 def test_api_books_and_book_detail(api):
     r = api.get("/api/kids/books", params={"q": "식물"}).json()
     assert r["books"][0]["cover"].startswith("/api/kids/cover/")
-    assert "cover_path" not in r["books"][0]
+    assert "cover_path" not in r["books"][0] and "intro" not in r["books"][0]
     d = api.get("/api/kids/book/3").json()
     assert d["book"]["title"] == "친구가 미울 때" and d["related"][0]["reasons"]
     assert "nlcy.go.kr" in d["book"]["detail_url"]

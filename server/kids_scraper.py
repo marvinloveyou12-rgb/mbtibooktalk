@@ -1,9 +1,12 @@
 """국립어린이청소년도서관 사서추천도서 수집기.
 
-https://nlcy.go.kr/NLCY/contents/C10600000000.do 목록을 연령 탭(schBdcode)·연도(schOpt2)별로
-읽어 한 권당 하나의 레코드로 합친다. 공개 Open API가 없어서 화면 HTML을 읽는다.
+https://nlcy.go.kr/NLCY/contents/C10600000000.do 목록을 연령 탭(schBdcode)별로 읽어
+한 권당 하나의 레코드로 합친다. 공개 Open API가 없어서 화면 HTML을 읽는다.
 
-- 요청 사이에 쉬어 가며(기본 0.6초) 최근 몇 년치만 읽는다 (KIDS_YEARS, 기본 3)
+- 목록에는 쪽 나눔이 없다: 연도를 주면 그해 전부, '전체연월'(schOpt2="-")이면 2007년부터 전부가 한 번에 온다
+  (2026-12 진단: 유아 전체연월 509건·2MB·18초). 그래서 탭마다 한 번만 요청한다
+- 전체연월이 비면 그 탭만 연도별로 다시 읽는다 (KIDS_YEARS: 0이면 사이트의 모든 연도)
+- 요청 사이에 쉬어 간다 (KIDS_DELAY, 기본 1초)
 - 결과는 JSON 파일로 저장하고 하루에 한 번 새로 고친다 (KIDS_REFRESH_HOURS, 기본 24)
 - 페이지 구조가 바뀌어 한 권도 못 읽으면 이전 저장본을 그대로 쓴다
 """
@@ -109,14 +112,32 @@ def merge(books_by_age: list[tuple[str, list[dict]]]) -> list[dict]:
     return sorted(out.values(), key=lambda b: (b.get("rec_month", ""), b["id"]), reverse=True)
 
 
+def parse_years(html: str) -> list[int]:
+    """연도 선택 상자(recYear)의 연도들."""
+    m = re.search(r'id="recYear"[^>]*>(.*?)</select>', html, re.S)
+    return sorted({int(v) for v in re.findall(r'value="(\d{4})"', m.group(1))}, reverse=True) if m else []
+
+
 def scrape(years: Optional[int] = None, *, get: Optional[Callable[[dict], str]] = None,
-           delay: Optional[float] = None, view_count: int = 50, max_pages: int = 20) -> dict:
+           delay: Optional[float] = None) -> dict:
     """사이트를 읽어 {"books": [...], "ages": {...}, "fetched_at": ...} 를 돌려준다."""
-    years = years or int(os.getenv("KIDS_YEARS", "3"))
-    delay = float(os.getenv("KIDS_DELAY", "0.6")) if delay is None else delay
-    if get is None:
-        get = _fetch
+    years = int(os.getenv("KIDS_YEARS", "0")) if years is None else years
+    delay = float(os.getenv("KIDS_DELAY", "1")) if delay is None else delay
+    get = get or _fetch
     requests = failures = 0
+
+    def fetch(params: dict) -> Optional[list[dict]]:
+        nonlocal requests, failures
+        if delay and requests:
+            time.sleep(delay)
+        requests += 1
+        try:
+            return parse_list(get(params))
+        except Exception as e:
+            failures += 1
+            print(f"[kids] 읽기 실패 {params.get('schBdcode', '')} {params.get('schOpt2', '')}: {e!r}", flush=True)
+            return None
+
     try:
         first = get({})
         requests += 1
@@ -126,31 +147,26 @@ def scrape(years: Optional[int] = None, *, get: Optional[Callable[[dict], str]] 
         print(f"[kids] 첫 페이지 읽기 실패 → 기본 연령 탭 사용: {e!r}", flush=True)
     ages = parse_age_tabs(first)
     this_year = datetime.now().year
+    site_years = parse_years(first) or list(range(this_year, 2006, -1))
+    if years:
+        site_years = site_years[:years]
+    base = {"schM": "list", "schOpt3": "search"}
     collected: list[tuple[str, list[dict]]] = []
     for code, age in ages.items():
-        for y in range(this_year, this_year - years, -1):
-            seen_ids: set[str] = set()
-            for page in range(1, max_pages + 1):
-                params = {"schBdcode": code, "schOpt2": f"{y}-", "ext2": "1", "schOpt3": "search",
-                          "schM": "list", "page": page, "viewCount": view_count}
-                if delay:
-                    time.sleep(delay)
-                try:
-                    books = parse_list(get(params))
-                except Exception as e:
-                    failures += 1
-                    print(f"[kids] {age} {y}년 {page}쪽 읽기 실패: {e!r}", flush=True)
-                    break
-                requests += 1
-                new = [b for b in books if b["id"] not in seen_ids]
-                if not new:
-                    break
-                seen_ids.update(b["id"] for b in new)
-                collected.append((age, new))
+        if not years:
+            books = fetch({**base, "schBdcode": code, "schOpt2": "-"})
+            if books:
+                collected.append((age, books))
+                continue
+        for y in site_years:        # 전체연월이 비었거나 연도 수를 정한 경우
+            books = fetch({**base, "schBdcode": code, "schOpt2": f"{y}-", "ext2": "1"})
+            if books:
+                collected.append((age, books))
     books = merge(collected)
+    months = sorted({b["rec_month"] for b in books if b.get("rec_month")})
     return {"books": books, "ages": ages, "fetched_at": datetime.now().isoformat(timespec="seconds"),
-            "years": years, "requests": requests, "failures": failures}
-
+            "years": years or "전체", "range": f"{months[0]}~{months[-1]}" if months else "",
+            "requests": requests, "failures": failures}
 
 def _fetch(params: dict, tries: int = 3) -> str:
     """요청마다 새 연결 (도서관 서버가 재사용 연결을 끊는다). 끊기면 쉬었다가 다시."""
@@ -191,7 +207,7 @@ def refresh_if_stale(force: bool = False) -> Optional[dict]:
     """저장본이 오래됐으면 새로 읽는다. 실패하면 저장본을 그대로 돌려준다."""
     cached = load_cache()
     max_age = float(os.getenv("KIDS_REFRESH_HOURS", "24"))
-    if cached and not force and cache_age_hours(cached) < max_age:
+    if cached and not force and cache_age_hours(cached) < max_age and cached.get("range"):
         return cached
     t0 = time.monotonic()
     try:
@@ -208,7 +224,7 @@ def refresh_if_stale(force: bool = False) -> Optional[dict]:
     with_cover = sum(1 for b in data["books"] if b.get("cover_path"))
     with_isbn = sum(1 for b in data["books"] if b.get("isbn"))
     print(f"[kids] 수집 완료: {len(data['books'])}권 (표지 {with_cover}, ISBN {with_isbn}) "
-          f"연령 {list(data['ages'].values())} {data['years']}년치 {secs:.0f}s 요청 {data['requests']}회 실패 {data.get('failures', 0)}회", flush=True)
+          f"연령 {list(data['ages'].values())} 기간 {data.get('range', '')} ({data['years']}) {secs:.0f}s 요청 {data['requests']}회 실패 {data.get('failures', 0)}회", flush=True)
     return data
 
 
