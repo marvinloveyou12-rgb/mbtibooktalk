@@ -33,6 +33,8 @@ img{max-width:100%}
 .header-back{font-size:1.4rem;padding:4px 10px;border-radius:8px;color:var(--dark);transition:background .15s}
 .header-back:hover{background:var(--light)}
 .header-right{min-width:40px;display:flex;align-items:center;justify-content:flex-end}
+/* 좁은 폰: 접속 배지가 로고를 덮지 않게 */
+@media(max-width:380px){.site-header{padding:12px 12px}.online-txt{display:none}.header-logo{font-size:1.15rem}}
 .online-pill{
   display:inline-flex;align-items:center;gap:5px;
   background:#F0FFF4;border:1.5px solid #C8E6C9;border-radius:20px;
@@ -684,7 +686,7 @@ img{max-width:100%}
 .kd-bubble img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #FDBA74;background:#fff}
 .kd-bubble div{background:#FFF7ED;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:.84rem;line-height:1.55;color:#431407}
 .kd-picks{display:flex;flex-direction:column;gap:10px}
-.kd-pick{display:flex;gap:10px;background:#FFFBF5;border:1px solid #FFEDD5;border-radius:14px;padding:10px;cursor:pointer}
+.kd-pick{display:flex;align-items:flex-start;gap:10px;background:#FFFBF5;border:1px solid #FFEDD5;border-radius:14px;padding:10px;cursor:pointer}
 .kd-pick .kd-cv{width:62px;flex:none}
 .kd-pick b{font-size:.88rem;display:block;margin-bottom:2px}
 .kd-pick .kd-reason{font-size:.8rem;line-height:1.5;color:#374151}
@@ -741,10 +743,17 @@ img{max-width:100%}
 .kd-node .kd-nt{font-size:.56rem;text-align:center;line-height:1.2;margin-top:2px;max-height:2.4em;overflow:hidden;color:#374151}
 .kd-elabel{position:absolute;transform:translate(-50%,-50%);font-size:.55rem;background:#fff;border:1px solid #FED7AA;color:#9A3412;border-radius:6px;padding:0 4px;white-space:nowrap;pointer-events:none;max-width:30%;overflow:hidden;text-overflow:ellipsis}
 .kd-rel{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.kd-rel div{display:flex;gap:8px;align-items:center;font-size:.76rem;cursor:pointer;padding:4px;border-radius:8px}
-.kd-rel div:hover{background:#FFF7ED}
+.kd-rel>div{display:flex;gap:8px;align-items:center;font-size:.76rem;cursor:pointer;padding:4px;border-radius:8px}
+.kd-rel>div:hover{background:#FFF7ED}
 .kd-rel .kd-cv{width:34px;flex:none}
-.kd-rel .cover-ph,.kd-node .cover-ph{font-size:.5rem}
+.kd-rel .cover-ph,.kd-node .cover-ph{font-size:.5rem;padding:3px;overflow:hidden;word-break:keep-all}
+.kd-rel>div>span{min-width:0}
+@media(max-width:420px){
+  .kd-hero .kd-crew{display:none}
+  .kd-node .kd-nt{display:none}
+  .kd-elabel{font-size:.5rem;max-width:26%}
+  .kd-node .cover-ph{font-size:.42rem;line-height:1.2}
+}
 .kd-rel em{font-style:normal;color:#9A3412;font-size:.68rem}
 </style>
 </head>
@@ -759,7 +768,7 @@ img{max-width:100%}
   </div>
   <div class="header-right">
     <div class="online-pill" id="onlinePill">
-      <span class="online-dot"></span><span id="onlineCount">1</span>명 접속 중
+      <span class="online-dot"></span><span id="onlineCount">1</span>명<span class="online-txt"> 접속 중</span>
     </div>
   </div>
 </header>
@@ -2222,14 +2231,14 @@ async function renderKids(){
     <div class="kd-ask">
       <div class="kd-ask-t">🧸 AI 길잡이에게 물어보기</div>
       <form class="kd-ask-row" onsubmit="kAsk(event)">
-        <input id="kdAskIn" maxlength="300" placeholder="예) 공룡 좋아하는 7살에게 맞는 책" autocomplete="off">
+        <input id="kdAskIn" maxlength="300" placeholder="예) 공룡 좋아하는 7살" autocomplete="off">
         <button type="submit">추천</button>
       </form>
       <div class="kd-samples">${KD_SAMPLES.map(s=>`<button onclick="kAskQuick('${s}')">${s}</button>`).join('')}</div>
       <div class="kd-ai-out" id="kdAi"></div>
     </div>
     <form class="kd-search" onsubmit="kSearch(event)">
-      <input id="kdQ" placeholder="제목·주제·내용 검색 (오타·띄어쓰기도 OK)" value="${kEsc(KD.q)}" autocomplete="off">
+      <input id="kdQ" placeholder="제목·주제·내용 검색" value="${kEsc(KD.q)}" autocomplete="off">
       <button type="submit">검색</button>
     </form>
     <div class="kd-chips" id="kdAges"></div>

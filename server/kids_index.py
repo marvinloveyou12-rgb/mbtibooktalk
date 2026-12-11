@@ -159,6 +159,7 @@ def search(query: str, *, age: str = "", subject: str = "", month: str = "", lim
     n = len(books)
     if not q:
         idx = [i for i in range(n) if _match_filters(books[i], age, subject, month)]
+        idx.sort(key=lambda i: books[i].get("rec_month") or "", reverse=True)   # 최신 추천월부터 (안정 정렬)
         return [{**books[i], "score": 0.0, "why": []} for i in idx[:limit]]
 
     w = (st["word"].transform([q]) @ st["W"].T).toarray().ravel()

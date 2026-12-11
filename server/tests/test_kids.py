@@ -211,3 +211,10 @@ def test_diagnose_logs_counts_without_book_text(capsys, monkeypatch):
     out = capsys.readouterr().out
     assert "[kids-diag] 전체연월: 2권" in out
     assert "천문학자" not in out                                   # 소개글은 로그에 남기지 않는다
+
+
+def test_empty_query_lists_newest_month_first():
+    books = [dict(b) for b in BOOKS]
+    books[2]["rec_month"] = "2026-12"
+    st = kx.build(books, use_embeddings=False)
+    assert kx.search("", st=st)[0]["title"] == "친구가 미울 때"
