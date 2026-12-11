@@ -113,7 +113,28 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .hours-ax{display:grid;grid-template-columns:repeat(24,1fr);font-size:.64rem;color:var(--gray);text-align:center;margin-top:3px}
 details.daytable summary{font-size:.78rem;color:var(--gray);cursor:pointer;margin-top:10px}
 .st-note{font-size:.76rem;color:var(--gray);margin-top:4px}
-@media (max-width:760px){ .st-grid{grid-template-columns:1fr} .hbar{grid-template-columns:84px minmax(0,1fr) 38px} }
+@media (max-width:760px){ .st-grid{grid-template-columns:minmax(0,1fr)} .hbar{grid-template-columns:84px minmax(0,1fr) 38px} }
+.st-card{min-width:0}
+.seg button{min-height:38px}
+details.daytable summary{padding:10px 0;margin-top:2px}
+@media (max-width:520px){
+  .wrap{padding:18px 12px 48px}
+  header{flex-wrap:wrap;gap:10px}
+  .logo{font-size:1.2rem;white-space:nowrap}
+  .hdr-btns{margin-left:auto}
+  .hdr-btns .btn{padding:8px 11px;font-size:.8rem;white-space:nowrap}
+  .card{padding:16px}
+  .st-bar{gap:8px}
+  .st-bar .seg{width:100%;display:flex}
+  .st-bar .seg button{flex:1;padding:6px 0}
+  .st-bar select{flex:1 1 100%;min-width:0;min-height:40px}
+  .st-bar .btn{flex:1;min-height:40px}
+  .st-bar .sp{display:none}
+  .st-range{width:100%;order:5}
+  .stat b{font-size:1.3rem}
+  .tbl th,.tbl td{padding:7px 5px}
+  .recent-tbl td:first-child{white-space:normal!important;width:74px;font-size:.72rem}
+}
 @media (max-width:520px){ .item img{width:40px;height:56px} }
 </style>
 </head>
@@ -390,7 +411,7 @@ function renderStats(){
       <div class="hours">${(() => { const m = Math.max(...s.by_hour, 1); return s.by_hour.map((n, h) => `<div style="height:${n/m*100}%" title="${h}시: ${nf(n)}건"></div>`).join(''); })()}</div>
       <div class="hours-ax">${s.by_hour.map((_, h) => `<span>${h % 3 === 0 ? h : ''}</span>`).join('')}</div></div>
     <div class="card st-card"><h3>최근 기록</h3><div class="sub">가장 최근 100건</div>
-      ${s.recent.length ? `<div class="scroll"><table class="tbl"><tr><th>일시</th><th>내용</th></tr>
+      ${s.recent.length ? `<div class="scroll"><table class="tbl recent-tbl"><tr><th>일시</th><th>내용</th></tr>
       ${s.recent.map(e => `<tr><td class="muted" style="white-space:nowrap">${esc(fmt(e.at))}</td><td class="q">${esc(e.q || e.title || [e.age, e.subject].filter(Boolean).join(' · '))}<div class="muted"><span class="tag">${esc(src[e.src] || e.src)}</span><span class="tag">${esc(e.topic)}</span>${[e.mbti, e.age, e.subject].filter(Boolean).map(v => `<span class="tag">${esc(v)}</span>`).join('')}${e.n === 0 ? '<span class="tag zero">결과 0건</span>' : ''}</div></td></tr>`).join('')}</table></div>`
       : '<div class="empty">아직 기록이 없어요.</div>'}</div>
   </div>
