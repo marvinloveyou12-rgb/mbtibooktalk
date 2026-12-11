@@ -250,5 +250,6 @@ def diagnose(get: Optional[Callable[[dict], str]] = None, code: str = "_nlcy_nor
             for fn in ("fn_egov_link_page", "fn_paging", "linkPage", "goPage", "fn_page"):
                 i = html.find(fn)
                 if i >= 0:
-                    print(f"[kids-diag] {fn}: {re.sub(chr(10)+'|\\s+', ' ', html[i:i+300])}", flush=True)
+                    near = re.sub(r"\s+", " ", html[i:i + 300])
+                    print(f"[kids-diag] {fn}: {near}", flush=True)
         time.sleep(1)
