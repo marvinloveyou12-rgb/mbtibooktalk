@@ -22,6 +22,7 @@ from .search_engine import hybrid_search, build_index, invalidate_cache
 from .search_engine import build_index as _build_index
 from .claude_chat import get_librarian_response
 from . import librarian_agent as _agent
+from . import recommend_agent as _rec
 from . import community_store as _cs
 
 app = FastAPI(title="도서 큐레이션 API")
@@ -413,6 +414,54 @@ async def librarian_ask(req: AskRequest):
         "agent_fallback": agent_error,
         "sources": _format_sources(results),
         "book_cards": book_cards,
+    }
+
+
+# ── 맞춤 추천 Agent ──────────────────────────────────────────
+class RecommendRequest(BaseModel):
+    mbti: str
+    request: str = ""
+
+
+def _community_recs(mbti: str) -> list[dict]:
+    return (_cs.snapshot().get("recs") or {}).get(mbti, [])
+
+
+@app.post("/api/recommend")
+async def recommend(req: RecommendRequest):
+    mbti = (req.mbti or "").upper()
+    if not _rec.MBTI_RE.match(mbti):
+        raise HTTPException(status_code=400, detail="잘못된 MBTI 유형")
+    request = req.request.strip()[:300]
+
+    out = None
+    agent_error = ""
+    if _rec.is_enabled():
+        try:
+            out = await _rec.RecommendAgent(
+                community_recs=_community_recs, catalog_search=_catalog_search,
+            ).run(mbti, request)
+        except Exception as e:
+            agent_error = type(e).__name__
+            print(f"[recommend] agent 실패 → 기본 큐레이션으로 대체: {e!r}")
+    if out is None:
+        out = _rec.default_recommendation(mbti)
+
+    return {
+        "mbti": mbti,
+        "request": request,
+        "summary": out["summary"],
+        "books": out["books"],
+        "dropped": out.get("dropped", 0),
+        "used_claude": out["used_claude"],
+        "response_mode": out["response_mode"],
+        "agent_steps": [{
+            "tool": s["tool"],
+            "input": _agent.summarize_input(s["input"]),
+            "result_count": s["result_count"],
+            "error": s["error"],
+        } for s in out.get("agent_steps", [])],
+        "agent_fallback": agent_error,
     }
 
 

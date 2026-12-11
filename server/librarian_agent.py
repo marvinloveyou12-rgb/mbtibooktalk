@@ -28,36 +28,29 @@ LIBRARIAN_TIMEOUT   : 초 단위, 기본 60
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import re
-from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional
 
+from . import agent_core as core
+from .agent_core import summarize_input  # noqa: F401  (main.py에서 사용)
 from .claude_chat import _classify_tier
 
-MODEL = os.getenv("LIBRARIAN_MODEL", "claude-opus-5-5")
+MODEL = os.getenv("LIBRARIAN_MODEL", core.MODEL)
 EFFORT = os.getenv("LIBRARIAN_EFFORT", "medium")
 MAX_TURNS = int(os.getenv("LIBRARIAN_MAX_TURNS", "6"))
 TIMEOUT_SEC = float(os.getenv("LIBRARIAN_TIMEOUT", "60"))
 
-_SKILL_PATH = Path(__file__).parent / "skills" / "librarian-answer" / "SKILL.md"
 _CITE_RE = re.compile(r"\[(\d{1,2})\]")
 _TIER_RANK = {"low": 0, "mid": 1, "high": 2}
 
 
 def is_enabled() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY")) and os.getenv("LIBRARIAN_AGENT", "1") != "0"
+    return core.api_key_present() and os.getenv("LIBRARIAN_AGENT", "1") != "0"
 
 
-def load_skill(path: Path = _SKILL_PATH) -> str:
-    """SKILL.md에서 frontmatter를 떼고 본문만 돌려준다."""
-    text = path.read_text(encoding="utf-8")
-    if text.startswith("---"):
-        end = text.find("\n---", 3)
-        if end != -1:
-            text = text[end + 4:]
-    return text.strip()
+def load_skill() -> str:
+    return core.load_skill("librarian-answer")
 
 
 _BASE_SYSTEM = (
@@ -68,22 +61,8 @@ _BASE_SYSTEM = (
 )
 
 
-def _tool(name: str, description: str, props: dict, required: list[str]) -> dict:
-    return {
-        "name": name,
-        "description": description,
-        "strict": True,
-        "input_schema": {
-            "type": "object",
-            "properties": props,
-            "required": required,
-            "additionalProperties": False,
-        },
-    }
-
-
 TOOLS = [
-    _tool(
+    core.tool(
         "search_qa_db",
         "국립중앙도서관 「사서에게 물어보세요」 Q&A 데이터베이스를 검색한다. "
         "도서관 이용, 자료 찾기, 주제별 도서 문의에 대한 실제 사서 답변이 들어 있다. "
@@ -91,14 +70,14 @@ TOOLS = [
         {"query": {"type": "string", "description": "검색할 질문이나 핵심어 (한국어)"}},
         ["query"],
     ),
-    _tool(
+    core.tool(
         "search_loan_stats",
         "정보나루 공공도서관 대출 통계에서 최근 1년간 많이 빌려간 책을 찾는다. "
         "주제·분야별 책을 추천할 때 실제 인기 근거로 쓴다.",
         {"keyword": {"type": "string", "description": "주제 핵심어 1~3개 (예: '번아웃 회복', '우주 과학')"}},
         ["keyword"],
     ),
-    _tool(
+    core.tool(
         "search_book_catalog",
         "도서 목록(YES24/Google Books)에서 책을 검색해 제목·저자·출판사를 확인한다. "
         "추천하려는 책이 실제로 있는지, 정확한 제목이 무엇인지 확인할 때 쓴다.",
@@ -128,8 +107,7 @@ class LibrarianAgent:
         skill_text: Optional[str] = None,
     ):
         if client is None:
-            import anthropic
-            client = anthropic.AsyncAnthropic()
+            client = core.make_client()
         if qa_search is None:
             from .search_engine import hybrid_search as qa_search
         if loan_search is None:
@@ -152,11 +130,8 @@ class LibrarianAgent:
         self.norm_score = 0.0
 
     # ── 도구 실행 ────────────────────────────────────────────
-    async def _run_blocking(self, fn, *args):
-        return await asyncio.get_running_loop().run_in_executor(None, fn, *args)
-
     async def _tool_search_qa_db(self, query: str) -> tuple[str, int]:
-        results = await self._run_blocking(self.qa_search, query, 6) or []
+        results = await core.run_blocking(self.qa_search, query, 6) or []
         tier = _classify_tier(results)
         if results and _TIER_RANK[tier] >= _TIER_RANK[self.best_tier]:
             top = results[0]
@@ -179,7 +154,7 @@ class LibrarianAgent:
         return "\n".join(lines), len(results)
 
     async def _tool_search_loan_stats(self, keyword: str) -> tuple[str, int]:
-        books = await self._run_blocking(self.loan_search, keyword) or []
+        books = await core.run_blocking(self.loan_search, keyword) or []
         self.loan_count += len(books)
         if not books:
             return "대출 통계 결과가 없습니다(키 미설정 또는 결과 없음).", 0
@@ -204,73 +179,18 @@ class LibrarianAgent:
         return "\n".join(lines), len(books)
 
     async def _execute(self, name: str, args: dict) -> tuple[str, int, bool]:
-        handlers = {
+        return await core.safe_execute(name, {
             "search_qa_db": lambda: self._tool_search_qa_db(str(args.get("query", ""))),
             "search_loan_stats": lambda: self._tool_search_loan_stats(str(args.get("keyword", ""))),
             "search_book_catalog": lambda: self._tool_search_book_catalog(str(args.get("query", ""))),
-        }
-        if name not in handlers:
-            return f"알 수 없는 도구: {name}", 0, True
-        try:
-            text, count = await handlers[name]()
-            return text, count, False
-        except Exception as e:  # 도구 하나가 실패해도 Agent는 계속 진행
-            print(f"[librarian-agent] {name} 실패: {e}")
-            return f"도구 실행 중 오류가 났습니다: {type(e).__name__}", 0, True
-
-    # ── Agent 루프 ───────────────────────────────────────────
-    async def _create(self, messages: list, final: bool):
-        return await self.client.beta.messages.create(
-            model=self.model,
-            max_tokens=16000,
-            system=[{"type": "text", "text": self.system, "cache_control": {"type": "ephemeral"}}],
-            tools=TOOLS,
-            # 마지막 차례에는 도구를 끄고 지금까지 모은 근거로 답을 쓰게 한다
-            tool_choice={"type": "none"} if final else {"type": "auto"},
-            thinking={"type": "adaptive"},
-            output_config={"effort": self.effort},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            messages=messages,
-        )
+        }, "librarian-agent")
 
     async def _loop(self, query: str) -> str:
-        messages: list = [{"role": "user", "content": query}]
-        for turn in range(self.max_turns):
-            final = turn == self.max_turns - 1
-            response = await self._create(messages, final)
-
-            if response.stop_reason == "refusal":
-                raise RuntimeError("model refused")
-            if response.stop_reason == "pause_turn":
-                messages.append({"role": "assistant", "content": response.content})
-                continue
-
-            tool_uses = [b for b in response.content if b.type == "tool_use"]
-            if response.stop_reason != "tool_use" or not tool_uses:
-                return "".join(b.text for b in response.content if b.type == "text").strip()
-
-            messages.append({"role": "assistant", "content": response.content})
-            outputs = await asyncio.gather(*[
-                self._execute(b.name, b.input if isinstance(b.input, dict) else {})
-                for b in tool_uses
-            ])
-            results = []
-            for block, (text, count, is_error) in zip(tool_uses, outputs):
-                self.steps.append({
-                    "tool": block.name,
-                    "input": block.input,
-                    "result_count": count,
-                    "error": is_error,
-                })
-                results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": text,
-                    **({"is_error": True} if is_error else {}),
-                })
-            messages.append({"role": "user", "content": results})
-        raise RuntimeError("agent did not finish within max turns")
+        return await core.run_tool_loop(
+            self.client, model=self.model, effort=self.effort, system=self.system,
+            tools=TOOLS, user_content=query, execute=self._execute,
+            max_turns=self.max_turns, steps=self.steps,
+        )
 
     async def run(self, query: str, timeout: float = TIMEOUT_SEC) -> dict:
         text = await asyncio.wait_for(self._loop(query), timeout=timeout)
@@ -292,9 +212,3 @@ class LibrarianAgent:
             "model": self.model,
         }
 
-
-def summarize_input(value: Any) -> str:
-    """화면 표시용으로 도구 입력을 짧은 문자열로 만든다."""
-    if isinstance(value, dict) and len(value) == 1:
-        return str(next(iter(value.values())))[:60]
-    return json.dumps(value, ensure_ascii=False)[:60]
