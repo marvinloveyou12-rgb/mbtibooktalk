@@ -52,7 +52,7 @@ def _load(force: bool = False) -> None:
 
 
 def _worker() -> None:
-    if os.getenv("KIDS_DIAG", "1") != "0":
+    if os.getenv("KIDS_DIAG", "0") == "1":
         try:
             ks.diagnose()
         except Exception as e:
@@ -100,7 +100,12 @@ async def books(q: str = "", age: str = "", subject: str = "", month: str = "",
                 limit: int = Query(60, ge=1, le=3000)):
     _need_ready()
     rows = kx.search(q[:100], age=age[:20], subject=subject[:20], month=month[:7], limit=limit)
-    return {"total": len(rows), "books": [_public(r, {"score": r["score"], "why": r["why"]}) for r in rows]}
+    out = []
+    for r in rows:                  # 목록에는 소개글을 빼서 가볍게 (상세에서 보여 준다)
+        b = _public(r, {"score": r["score"], "why": r["why"]})
+        b.pop("intro", None)
+        out.append(b)
+    return {"total": len(rows), "books": out}
 
 
 @router.get("/book/{book_id}")
