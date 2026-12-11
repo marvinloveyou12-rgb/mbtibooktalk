@@ -101,7 +101,8 @@ img{max-width:100%}
 .btn-line1{display:block;font-size:.82rem;opacity:.85;margin-bottom:1px}
 .btn-line2{display:block;font-size:1.04rem;font-weight:900}
 /* 버튼 글자는 한 줄로: 좁은 화면에서는 줄바꿈 대신 글자·여백을 줄인다 */
-.btn-line1,.btn-line2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-line1,.btn-line2{white-space:nowrap;overflow:hidden}
+.btn-line1.wrap,.btn-line2.wrap{white-space:normal;word-break:keep-all;text-wrap:balance}
 .btn-arr{font-size:1.5rem;font-weight:900;opacity:.7;flex-shrink:0}
 @media(max-width:480px){
   .btn-bubble{padding:20px 14px}
@@ -1601,7 +1602,22 @@ function renderLanding() {
     </div>
     <div class="land-crew-cap">16가지 유형 친구들이 기다리고 있어요 ✨</div>
   </div>`;
+  fitBtnText();
 }
+
+/* 랜딩 버튼 글자: 기기 글꼴 폭이 제각각이라 실제로 재어 보고 한 줄에 다 들어갈 때까지 줄인다.
+   가장 작은 크기로도 안 들어가면 자르지 않고 두 줄로 고르게 나눈다. */
+function fitBtnText(){
+  document.querySelectorAll('#pg-landing .btn-line1, #pg-landing .btn-line2').forEach(el=>{
+    el.style.fontSize=''; el.classList.remove('wrap');
+    const min=el.classList.contains('btn-line1')?10.5:12.5;
+    let size=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>el.clientWidth+1 && size>min){ size-=0.5; el.style.fontSize=size+'px'; }
+    if(el.scrollWidth>el.clientWidth+1) el.classList.add('wrap');
+  });
+}
+if(document.fonts) document.fonts.ready.then(()=>{ if(state.page==='landing') fitBtnText(); });
+let _fitT; window.addEventListener('resize',()=>{clearTimeout(_fitT);_fitT=setTimeout(()=>{ if(state.page==='landing') fitBtnText(); },120);});
 
 /* ══════════════════════════════════════════
    PAGE: TEST
