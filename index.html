@@ -6,7 +6,7 @@
   <title>MBTI Book Talk — 같은 MBTI끼리 나누는 책이야기</title>
   <meta name="description" content="MBTI 성격 유형별 도서 추천 커뮤니티. 같은 유형끼리 책을 추천하고 이야기해요.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F9F9F1;--white:#fff;--dark:#2C2C2C;--gray:#888;--light:#F0F0E8;
@@ -756,6 +756,125 @@ img{max-width:100%}
   .kd-node .cover-ph{font-size:.42rem;line-height:1.2}
 }
 .kd-rel em{font-style:normal;color:#9A3412;font-size:.68rem}
+/* ── MBTI 검사: 연령별 디자인 (문항은 같음) ── */
+.tq-startcard{border-radius:var(--radius-lg);padding:24px 20px;margin-bottom:18px;text-align:center;box-shadow:var(--shadow-sm);transition:background .3s,color .3s}
+.tq-start-t{font-weight:800;font-size:1.1rem;margin-bottom:6px}
+.tq-start-d{font-size:.86rem;line-height:1.6;margin-bottom:18px;opacity:.85}
+.tq-startbtn{padding:15px 40px;border-radius:999px;font-weight:800;font-size:1.05rem;transition:transform .15s}
+.tq-startbtn:active{transform:scale(.97)}
+.tq{min-height:calc(100vh - 60px);padding:18px 18px 40px}
+.tq-wrap{max-width:480px;margin:0 auto}
+.tq-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tq-prev{font-size:.85rem;padding:6px 4px;font-family:inherit}
+.tq-count{font-weight:800}
+.tq-bar{position:relative;height:12px;border-radius:999px;margin-bottom:22px}
+.tq-bar>div{height:100%;border-radius:999px;transition:width .35s}
+.tq-card{text-align:center;padding:30px 20px;margin-bottom:18px}
+.tq-q{margin:0;line-height:1.45;word-break:keep-all}
+.tq-opts{display:flex;flex-direction:column;gap:12px}
+.tq-opt{word-break:keep-all;display:flex;align-items:center;gap:12px;text-align:left;width:100%;font-family:inherit;transition:transform .12s,background .15s,border-color .15s}
+.tq-opt:active{transform:scale(.98)}
+.tq-key{flex:none;display:flex;align-items:center;justify-content:center}
+.tq-loading{text-align:center;padding:90px 0}
+.tq-loading h2{margin:14px 0 6px}
+.tq-result{text-align:center}
+.tq-lead{margin:6px 0 10px;font-weight:700}
+.tq-av{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:center 15%;border:5px solid;background:#fff;display:block;margin:0 auto 8px;box-shadow:0 8px 22px rgba(0,0,0,.15)}
+.tq-type{margin:0;line-height:1.1}
+.tq-title{margin:6px 0 12px}
+.tq-traits{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.tq-traits span{font-size:.75rem;padding:3px 10px;border-radius:999px}
+.tq-desc{word-break:keep-all;text-align:left;padding:16px 18px;line-height:1.7;margin-bottom:16px}
+.tq-axes{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.tq-axis{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:8px;font-size:.76rem}
+.tq-axis span{opacity:.55}.tq-axis span.win{opacity:1;font-weight:800}
+.tq-axis span:first-child{text-align:right}.tq-axis span:last-child{text-align:left}
+.tq-ab{height:8px;border-radius:999px;overflow:hidden}
+.tq-ab i{display:block;height:100%}
+.tq-main{width:100%;padding:16px;font-weight:800;font-size:1rem;font-family:inherit;margin-bottom:10px}
+.tq-sub{display:flex;gap:8px}
+.tq-sub button{flex:1;padding:12px;font-family:inherit;font-weight:700}
+
+/* 어린이: 노란 공책, 손글씨, 통통 튀는 버튼 */
+.tq-child{background:#FEF9C3;font-family:'Gaegu','Noto Sans KR',sans-serif;color:#422006}
+.tq-startcard.tq-child{border:3px dashed #FACC15}
+.tq-child .tq-start-t{font-size:1.5rem}.tq-child .tq-start-d{font-size:1.1rem}
+.tq-child .tq-startbtn{background:#FACC15;color:#422006;font-size:1.35rem;box-shadow:0 6px 0 #CA8A04}
+.tq-child .tq-count{color:#CA8A04;font-size:1.25rem}
+.tq-child .tq-prev{color:#A16207;font-size:1.05rem}
+.tq-child .tq-bar{background:#FEF08A;border:2px solid #FDE047;height:16px}
+.tq-child .tq-bar>div{background:linear-gradient(90deg,#FACC15,#FB923C)}
+.tq-child .tq-star{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1.4rem;transition:left .35s}
+.tq-child .tq-card{background:#fff;border:4px solid #FDE047;border-radius:30px;box-shadow:0 8px 0 #FDE68A}
+.tq-child .tq-emoji{font-size:3.2rem;animation:tqBounce 1.6s ease-in-out infinite}
+@keyframes tqBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tq-child .tq-q{font-size:1.7rem;font-weight:700}
+.tq-child .tq-opt{background:#fff;border:3px solid #FDE047;border-radius:24px;padding:16px;font-size:1.3rem;font-weight:700;box-shadow:0 5px 0 #FACC15;color:#422006}
+.tq-child .tq-opt:hover{background:#FFFBEB;border-color:#FACC15}
+.tq-child .tq-key{width:38px;height:38px;border-radius:50%;background:#FACC15;color:#fff;font-size:1.2rem}
+.tq-child .tq-loading h2{font-size:1.8rem;color:#A16207}.tq-child .tq-loading p{font-size:1.2rem}
+.tq-child .tq-spin{font-size:4rem;animation:tqBounce 1s infinite}
+.tq-child .tq-lead{color:#A16207;font-size:1.2rem}
+.tq-child .tq-type{font-size:4.2rem;color:#EAB308;text-shadow:0 4px 0 #FDE68A}
+.tq-child .tq-title{font-size:1.9rem}
+.tq-child .tq-desc{background:#FFFBEB;border:2px solid #FDE68A;border-radius:22px;font-size:1.2rem}
+.tq-child .tq-axis{font-size:1rem}.tq-child .tq-ab{background:#FEF08A}.tq-child .tq-ab i{background:#FACC15}
+.tq-child .tq-main{background:#FACC15;color:#422006;border-radius:999px;font-size:1.3rem;box-shadow:0 5px 0 #CA8A04}
+.tq-child .tq-sub button{background:#fff;border:2px solid #FDE047;border-radius:999px;font-size:1.1rem;color:#A16207}
+
+/* 청소년: 어두운 바탕, 보라·청록 포인트, 조각 진행바 */
+.tq-teen{background:radial-gradient(circle at 20% 0%,#312E81 0,transparent 55%),radial-gradient(circle at 100% 100%,#155E75 0,transparent 50%),#0B1020;color:#E5E7EB}
+.tq-startcard.tq-teen{background:#0F172A;color:#E5E7EB;border:1px solid #334155}
+.tq-teen .tq-startbtn{background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;box-shadow:0 0 22px rgba(139,92,246,.45)}
+.tq-teen .tq-count{font-size:1.3rem;color:#fff}.tq-teen .tq-count em{font-style:normal;font-size:.8rem;color:#64748B}
+.tq-teen .tq-prev{color:#94A3B8}
+.tq-seg{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:24px}
+.tq-seg i{height:6px;border-radius:3px;background:#1E293B}
+.tq-seg i.done{background:linear-gradient(90deg,#8B5CF6,#06B6D4)}
+.tq-seg i.now{background:#A78BFA;box-shadow:0 0 10px #8B5CF6}
+.tq-teen .tq-card{background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:22px;backdrop-filter:blur(6px);text-align:left;padding:26px 22px}
+.tq-teen .tq-emoji{font-size:1.8rem;margin-bottom:10px}
+.tq-teen .tq-q{font-size:1.3rem;font-weight:800;color:#fff}
+.tq-teen .tq-opt{background:rgba(30,41,59,.7);border:1.5px solid #334155;border-radius:16px;padding:16px;font-size:.98rem;color:#E2E8F0}
+.tq-teen .tq-opt:hover{border-color:#8B5CF6;background:rgba(76,29,149,.35)}
+.tq-teen .tq-key{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;font-weight:800;font-size:.85rem}
+.tq-teen .tq-spin{width:46px;height:46px;margin:0 auto;border-radius:50%;border:4px solid #1E293B;border-top-color:#8B5CF6;animation:tqRot .8s linear infinite}
+@keyframes tqRot{to{transform:rotate(360deg)}}
+.tq-teen .tq-loading p{color:#94A3B8}
+.tq-teen .tq-lead{letter-spacing:.3em;font-size:.75rem;color:#A78BFA}
+.tq-teen .tq-type{font-size:3.6rem;font-weight:900;background:linear-gradient(135deg,#C4B5FD,#67E8F9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tq-teen .tq-title{font-size:1.3rem;color:#fff}
+.tq-teen .tq-traits span{background:#1E293B;color:#C4B5FD;border:1px solid #334155}
+.tq-teen .tq-desc{background:rgba(15,23,42,.8);border:1px solid #334155;border-radius:16px;font-size:.92rem;color:#CBD5E1}
+.tq-teen .tq-ab{background:#1E293B}.tq-teen .tq-ab i{background:linear-gradient(90deg,#8B5CF6,#06B6D4)}
+.tq-teen .tq-main{background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;border-radius:16px}
+.tq-teen .tq-sub button{background:transparent;border:1px solid #334155;border-radius:12px;color:#CBD5E1}
+
+/* 성인: 차분한 종이색, 명조 질문, 가는 진행선 */
+.tq-adult{background:#FAF7F2;color:#2F3E46}
+.tq-startcard.tq-adult{background:#FAF7F2;border:1px solid #E7E0D5;color:#2F3E46;box-shadow:none}
+.tq-adult .tq-start-t{font-family:'Noto Serif KR',serif;font-weight:700}
+.tq-adult .tq-startbtn{background:#2F3E46;color:#FAF7F2;border-radius:4px;letter-spacing:.08em}
+.tq-adult .tq-count{font-weight:500;font-size:.85rem;color:#6B7B83;letter-spacing:.1em}
+.tq-adult .tq-prev{color:#6B7B83}
+.tq-adult .tq-bar{height:2px;background:#E7E0D5;border-radius:0;margin-bottom:40px}
+.tq-adult .tq-bar>div{background:#2F3E46;border-radius:0}
+.tq-adult .tq-card{padding:20px 4px 34px;text-align:left}
+.tq-adult .tq-q{font-family:'Noto Serif KR',serif;font-size:1.45rem;font-weight:700;color:#1F2A30}
+.tq-adult .tq-opt{background:#fff;border:1px solid #E7E0D5;border-radius:6px;padding:18px 16px;font-size:.95rem;color:#2F3E46}
+.tq-adult .tq-opt:hover{border-color:#84A98C;background:#F4F7F4}
+.tq-adult .tq-key{width:26px;height:26px;border:1px solid #84A98C;color:#52796F;font-size:.75rem;border-radius:50%}
+.tq-adult .tq-spin{width:36px;height:36px;margin:0 auto;border-radius:50%;border:2px solid #E7E0D5;border-top-color:#2F3E46;animation:tqRot 1s linear infinite}
+.tq-adult .tq-loading h2{font-family:'Noto Serif KR',serif;font-weight:500;font-size:1.1rem}
+.tq-adult .tq-lead{font-size:.8rem;letter-spacing:.2em;color:#6B7B83;font-weight:500}
+.tq-adult .tq-av{border-width:3px;box-shadow:none}
+.tq-adult .tq-type{font-family:'Noto Serif KR',serif;font-size:3rem;letter-spacing:.12em;color:#1F2A30}
+.tq-adult .tq-title{font-family:'Noto Serif KR',serif;font-weight:500;font-size:1.15rem;color:#52796F}
+.tq-adult .tq-traits span{border:1px solid #CAD2C5;color:#52796F}
+.tq-adult .tq-desc{background:#fff;border-left:3px solid #84A98C;font-size:.92rem;color:#3D4B52}
+.tq-adult .tq-ab{background:#E7E0D5;height:4px}.tq-adult .tq-ab i{background:#52796F}
+.tq-adult .tq-main{background:#2F3E46;color:#FAF7F2;border-radius:4px}
+.tq-adult .tq-sub button{background:transparent;border:1px solid #CAD2C5;border-radius:4px;color:#52796F;font-weight:500}
 </style>
 </head>
 <body>
@@ -1096,6 +1215,8 @@ function renderPage() {
 
 /* 서버 주소 (로컬 개발 때만 8000번 포트) */
 const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:8000' : '';
+/* HTML 이스케이프 (사서·방·추천 카드가 함께 씀) */
+function _e(s){ if(!s)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 /* ══════════════════════════════════════════
    PAGE: LIBRARIAN  (사서에게 물어보세요 AI 검색)
@@ -1622,54 +1743,159 @@ let _fitT; window.addEventListener('resize',()=>{clearTimeout(_fitT);_fitT=setTi
 /* ══════════════════════════════════════════
    PAGE: TEST
    ══════════════════════════════════════════ */
+/* ══════════════════════════════════════════
+   MBTI 검사 (사이트 안에서 진행)
+   문항 12개는 모든 연령이 같고, 화면 디자인만 어린이·청소년·성인으로 다르다
+   ══════════════════════════════════════════ */
+const TQ_QUESTIONS = [
+  { q: "새로운 친구들이 많은 파티에 초대받았어!", a: "신난다! 새로운 친구 사귀러 갈래!", b: "조금 부끄러워. 아는 친구랑만 놀고 싶어.", type: "EI" },
+  { q: "주말에 집에서 쉴 때 어떤 게 더 좋아?", a: "친구들이랑 밖에서 뛰어노는 게 최고!", b: "집에서 편하게 만화책 보거나 게임하는 게 좋아.", type: "EI" },
+  { q: "선생님이 발표할 사람? 하고 물어보시면?", a: "자신 있게 손을 번쩍 들어!", b: "정답은 알지만 손들기는 쑥스러워.", type: "EI" },
+  { q: "새 장난감을 조립할 때 넌 어떻게 해?", a: "설명서를 꼼꼼히 보고 순서대로 만들어.", b: "내 마음대로 멋진 모양을 상상해서 만들어!", type: "SN" },
+  { q: "맛있는 사과를 보면 무슨 생각이 나?", a: "빨갛고 동그랗다! 아삭하고 맛있겠다.", b: "백설공주가 먹은 사과인가? 누가 땄을까?", type: "SN" },
+  { q: "오늘 일기를 쓴다면 어떻게 쓸 거야?", a: "오늘 무엇을 했는지 시간 순서대로 써.", b: "오늘 느꼈던 신기한 생각들을 위주로 써.", type: "SN" },
+  { q: "친구가 넘어졌어! 넌 가장 먼저 무슨 말을 해?", a: "어디 봐봐! 피 나? 보건실 같이 가자.", b: "아이쿠, 정말 아프겠다! 많이 놀랐지?", type: "TF" },
+  { q: "친구가 숙제를 안 해와서 속상해하고 있어.", a: "다음부턴 미리 하면 안 혼날 거야!", b: "속상하겠다.. 선생님이 너무 무서우셨지?", type: "TF" },
+  { q: "보드게임을 할 때 넌 어떤 게 중요해?", a: "규칙을 딱 지켜서 정확하게 이기는 것!", b: "친구들이랑 싸우지 않고 웃으며 노는 것!", type: "TF" },
+  { q: "방학 숙제를 할 때 넌 어떤 스타일이야?", a: "미리 계획표를 짜서 매일 조금씩 해.", b: "놀다가 나중에 한꺼번에 몰아서 하는 편이야.", type: "JP" },
+  { q: "친구랑 내일 놀기로 약속을 잡는다면?", a: "몇 시에 어디서 만날지 미리 다 정해.", b: "내일 가서 생각하지 뭐! 아무 때나 좋아.", type: "JP" },
+  { q: "내 책상이나 가방 정리는 어때?", a: "물건들이 제자리에 딱딱 정리되어 있어.", b: "조금 어지럽지만 내가 찾고 싶은 건 다 찾아!", type: "JP" }
+];
+/* 어린이용 결과 문구 */
+const TQ_KID_RESULTS = {
+  ISTJ:{title:"성실한 거북이 대장",desc:"맡은 일은 끝까지 해내는 책임감 대장이에요! 규칙을 잘 지키고 정리가 깔끔해요. 친구들이 너를 아주 믿음직스러워한답니다."},
+  ISFJ:{title:"다정한 천사 친구",desc:"주변 사람들을 잘 챙겨주는 따뜻한 마음을 가졌어요. 친구의 고민을 잘 들어주고, 남을 도와줄 때 큰 행복을 느껴요."},
+  INFJ:{title:"생각이 깊은 마법사",desc:"조용하지만 생각이 아주 깊고 상상력이 풍부해요. 남들이 모르는 친구들의 마음을 잘 알아차리는 아주 특별한 능력이 있어요."},
+  INTJ:{title:"똑똑한 전략가 박사",desc:"혼자 생각하는 것을 좋아하고 아는 것이 많아요. 어려운 문제도 척척 해결하는 멋진 해결사 역할을 할 때가 많답니다."},
+  ISTP:{title:"손재주 좋은 탐험가",desc:"도구를 다루거나 만들기를 아주 잘해요! 조용히 관찰하다가 결정적일 때 멋진 실력을 발휘하는 쿨한 친구예요."},
+  ISFP:{title:"예술가 강아지",desc:"부드럽고 친절한 성격이에요. 아름다운 것을 좋아하고, 친구들과 싸우는 것보다 사이좋게 지내는 평화를 사랑해요."},
+  INFP:{title:"꿈꾸는 꼬마 시인",desc:"상상력이 엄청나고 마음이 아주 예뻐요. 나만의 세계가 뚜렷하고, 다른 사람의 감정을 내 일처럼 소중하게 생각해요."},
+  INTP:{title:"엉뚱한 천재 발명가",desc:"호기심이 정말 많아서 '왜?'라는 질문을 자주 해요. 새로운 것을 알아내는 것을 즐기고 독창적인 아이디어가 넘쳐나요."},
+  ESTP:{title:"에너지 넘치는 운동선수",desc:"몸으로 움직이고 노는 것을 정말 좋아해요! 적응력이 빠르고 유머 감각이 좋아서 어디서나 인기가 많아요."},
+  ESFP:{title:"슈퍼스타 분위기 메이커",desc:"노래하고 춤추고 친구들을 웃겨주는 걸 좋아해요! 지금 이 순간을 즐겁게 사는 세상에서 가장 신나는 친구예요."},
+  ENFP:{title:"반짝반짝 호기심 대장",desc:"새로운 사람과 새로운 놀이를 만나는 걸 정말 좋아해요! 밝고 긍정적인 에너지가 넘쳐서 주변을 항상 환하게 만들어요."},
+  ENTP:{title:"자신만만 아이디어 뱅크",desc:"토론하는 걸 좋아하고 아는 것이 많아요. 불가능해 보이는 일도 '한번 해보지 뭐!' 하고 도전하는 용감한 친구예요."},
+  ESTJ:{title:"멋진 어린이 반장",desc:"리더십이 있고 계획을 잘 세워요. 친구들이 우왕좌왕할 때 딱 중심을 잡아주는 든든한 대장님 스타일이에요."},
+  ESFJ:{title:"인기 만점 수다쟁이",desc:"누구와도 금방 친해지는 마당발이에요! 친구들의 생일이나 기념일을 잘 챙기고, 함께 어울리는 걸 가장 좋아해요."},
+  ENFJ:{title:"마음 넓은 지도자",desc:"친구들을 바른 길로 이끌어주는 따뜻한 리더예요. 모두가 행복해지는 세상을 만들고 싶어 하는 멋진 꿈을 가졌어요."},
+  ENTJ:{title:"당당한 미래의 CEO",desc:"자신감이 넘치고 목표를 정하면 바로 실행해요. 어려운 일도 포기하지 않고 끝까지 해내는 강한 의지를 가졌어요."}
+};
+/* 연령별 화면 문구 (문항은 같고 겉모습·말투만 다르다) */
+const TQ_THEME = {
+  child:{label:'어린이', emoji:['🎈','🍎','💗','📅'], intro:'12개의 쉬운 질문으로 나의 마음 성향을 찾아봐요!', start:'시작하기! 🚀', loading:'마음 지도를 그리는 중...', loadingSub:'잠시만 기다려줘!', resultLead:'나의 성격 유형은?', room:'책방으로 놀러 가기', again:'다시 하기 🔄'},
+  teen: {label:'청소년', emoji:['⚡','🔭','🫶','🗓️'], intro:'12문항 · 약 2분. 지금의 나를 체크해 보자.', start:'시작하기', loading:'결과 분석 중', loadingSub:'응답 패턴을 정리하고 있어요', resultLead:'YOUR TYPE', room:'같은 유형 책장 보기', again:'다시 하기'},
+  adult:{label:'성인', emoji:['','','',''], intro:'12개 문항 · 약 2분. 떠오르는 대로 답해 주세요.', start:'시작하기', loading:'결과를 정리하고 있습니다', loadingSub:'', resultLead:'당신의 유형', room:'이 유형의 서재로 가기', again:'다시 하기'},
+};
+const TQ_AXES = [['E','I','외향','내향'],['S','N','감각','직관'],['T','F','사고','감정'],['J','P','판단','인식']];
+const TQ = {age:'child', idx:0, answers:[]};
+
+function tqStart(){
+  TQ.idx=0; TQ.answers=[];
+  tqRenderQuestion();
+  window.scrollTo(0,0);
+}
+function tqShell(inner){
+  document.getElementById('pg-test').innerHTML=`<div class="tq tq-${TQ.age}"><div class="tq-wrap">${inner}</div></div>`;
+}
+function tqRenderQuestion(){
+  const th=TQ_THEME[TQ.age], n=TQ_QUESTIONS.length, i=TQ.idx, q=TQ_QUESTIONS[i];
+  const axis='EI SN TF JP'.split(' ').indexOf(q.type);
+  const pct=Math.round(i/n*100);
+  const bar = TQ.age==='teen'
+    ? `<div class="tq-seg">${TQ_QUESTIONS.map((_,k)=>`<i class="${k<i?'done':k===i?'now':''}"></i>`).join('')}</div>`
+    : `<div class="tq-bar"><div style="width:${pct}%"></div>${TQ.age==='child'?`<span class="tq-star" style="left:${pct}%">⭐</span>`:''}</div>`;
+  tqShell(`
+    <div class="tq-top">
+      <button class="tq-prev" onclick="tqPrev()" ${i===0?'style="visibility:hidden"':''}>← 이전</button>
+      <span class="tq-count">${TQ.age==='teen'?`Q${i+1}<em>/${n}</em>`:TQ.age==='adult'?`${i+1} / ${n}`:`질문 ${i+1} / ${n}`}</span>
+    </div>
+    ${bar}
+    <div class="tq-card">
+      ${th.emoji[axis]?`<div class="tq-emoji">${th.emoji[axis]}</div>`:''}
+      <h2 class="tq-q">${q.q}</h2>
+    </div>
+    <div class="tq-opts">
+      <button class="tq-opt" onclick="tqAnswer('A')"><span class="tq-key">A</span><span>${q.a}</span></button>
+      <button class="tq-opt" onclick="tqAnswer('B')"><span class="tq-key">B</span><span>${q.b}</span></button>
+    </div>`);
+}
+function tqAnswer(c){
+  TQ.answers[TQ.idx]=c; TQ.idx++;
+  if(TQ.idx<TQ_QUESTIONS.length){ tqRenderQuestion(); return; }
+  const th=TQ_THEME[TQ.age];
+  tqShell(`<div class="tq-loading"><div class="tq-spin">${TQ.age==='child'?'🔍':''}</div><h2>${th.loading}</h2>${th.loadingSub?`<p>${th.loadingSub}</p>`:''}</div>`);
+  setTimeout(tqResult, 1300);
+}
+function tqPrev(){ if(TQ.idx>0){ TQ.idx--; tqRenderQuestion(); } }
+function tqScores(){
+  const s={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  TQ_QUESTIONS.forEach((q,k)=>{ const c=TQ.answers[k]; if(c) s[c==='A'?q.type[0]:q.type[1]]++; });
+  return s;
+}
+function tqType(s){ return TQ_AXES.map(([a,b])=>s[a]>=s[b]?a:b).join(''); }
+function tqResult(){
+  const s=tqScores(), t=tqType(s), th=TQ_THEME[TQ.age], d=MBTI_DATA[t]||{};
+  const title = TQ.age==='child' ? TQ_KID_RESULTS[t].title : `${d.name||''}`;
+  const desc  = TQ.age==='child' ? TQ_KID_RESULTS[t].desc  : (d.desc||'');
+  lsSet('myMBTI',t);
+  tqShell(`
+    <div class="tq-result">
+      <p class="tq-lead">${th.resultLead}</p>
+      <img class="tq-av" src="img/chars/${t}.webp" alt="${t} 캐릭터" style="border-color:${d.color||'#ccc'}" onerror="this.style.display='none'">
+      <h1 class="tq-type">${t}</h1>
+      <h2 class="tq-title">${title}</h2>
+      ${TQ.age!=='child'&&d.traits?`<div class="tq-traits">${d.traits.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+      <div class="tq-desc">${desc}</div>
+      <div class="tq-axes">${TQ_AXES.map(([a,b,la,lb])=>{const n=s[a]+s[b]||1, left=s[a]>=s[b], pct=Math.round(Math.max(s[a],s[b])/n*100);
+        return `<div class="tq-axis"><span class="${left?'win':''}">${a} ${la}</span><div class="tq-ab"><i style="width:${pct}%;${left?'':'margin-left:auto'}"></i></div><span class="${left?'':'win'}">${lb} ${b}</span></div>`;}).join('')}</div>
+      <button class="tq-main" onclick="nav('room',{type:'${t}',tab:'curated'})">📚 ${th.room}</button>
+      <div class="tq-sub">
+        <button onclick="tqStart()">${th.again}</button>
+        <button onclick="renderTest()">처음으로</button>
+      </div>
+    </div>`);
+  window.scrollTo(0,0);
+}
+
 function renderTest() {
+  const th=TQ_THEME[TQ.age];
   document.getElementById('pg-test').innerHTML=`
   <div class="hero-band" style="background:linear-gradient(135deg,#8DC487,#4BBFB0)">
     <div class="hero-icon"><img class="hero-av" src="img/chars/test-hero.webp" alt="돋보기를 든 캐릭터" onerror="this.replaceWith(document.createTextNode('🧠'))"></div>
     <div class="hero-title">나의 MBTI 찾기</div>
-    <div class="hero-sub">간단한 검사로 나의 성격 유형을 알아보고<br>같은 MBTI 친구들과 책을 나눠요!</div>
+    <div class="hero-sub">12개의 질문으로 나의 성격 유형을 알아보고<br>같은 MBTI 친구들과 책을 나눠요!</div>
   </div>
   <div class="inner">
     <div style="font-family:'Black Han Sans',sans-serif;font-size:1.05rem;margin-bottom:12px">📌 나는 어디에 해당하나요?</div>
     <div class="age-grid">
-      <div class="age-card active" id="age-child" onclick="pickAge('child',this)">
-        <div class="age-icon"><img src="img/chars/age-child.webp" alt="" onerror="this.replaceWith(document.createTextNode('🧒'))"></div><div class="age-lbl">어린이</div><div class="age-sub">초등학생</div>
-      </div>
-      <div class="age-card" id="age-teen" onclick="pickAge('teen',this)">
-        <div class="age-icon"><img src="img/chars/age-teen.webp" alt="" onerror="this.replaceWith(document.createTextNode('🧑‍🎓'))"></div><div class="age-lbl">청소년</div><div class="age-sub">중·고등학생</div>
-      </div>
-      <div class="age-card" id="age-adult" onclick="pickAge('adult',this)">
-        <div class="age-icon"><img src="img/chars/age-adult.webp" alt="" onerror="this.replaceWith(document.createTextNode('🧑'))"></div><div class="age-lbl">성인</div><div class="age-sub">대학생·성인</div>
-      </div>
+      ${[['child','어린이','초등학생','🧒'],['teen','청소년','중·고등학생','🧑‍🎓'],['adult','성인','대학생·성인','🧑']].map(([k,l,sub,em])=>`
+      <div class="age-card${TQ.age===k?' active':''}" id="age-${k}" onclick="pickAge('${k}',this)">
+        <div class="age-icon"><img src="img/chars/age-${k}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${em}'))"></div><div class="age-lbl">${l}</div><div class="age-sub">${sub}</div>
+      </div>`).join('')}
     </div>
-    <div class="test-link-card">
+    <div class="tq-startcard tq-${TQ.age}" id="tqStartCard">
       <div class="test-crew">${['INTJ','INFP','ESTJ','ESFP'].map((t,i)=>`<img src="img/chars/${t}.webp" alt="" style="--d:${i*0.25}s;border-color:${MBTI_DATA[t].color}" onerror="this.style.display='none'">`).join('')}</div>
-      <div style="font-weight:700;font-size:1.05rem;margin-bottom:8px">MBTI 검사 시작하기</div>
-      <div style="font-size:.87rem;color:#666;line-height:1.6;margin-bottom:18px" id="testDesc">
-        AI 기반 MBTI 검사로 나의 성격 유형을 알아보세요.<br>검사 후 결과를 가지고 돌아오면 맞춤 도서를 추천해드려요!
-      </div>
-      <a id="testLink" href="https://mbtibook.netlify.app/" target="_blank" class="test-ext-btn">
-        🚀 MBTI 검사 시작하기
-      </a>
+      <div class="tq-start-t" id="tqStartT">${th.label}용 MBTI 검사</div>
+      <div class="tq-start-d" id="testDesc">${th.intro}</div>
+      <button class="tq-startbtn" id="tqStartBtn" onclick="tqStart()">${th.start}</button>
     </div>
-    <div class="step-guide">
-      <div style="font-weight:700;font-size:.97rem;margin-bottom:14px">📋 이용 방법</div>
-      ${['위 버튼을 눌러 MBTI 검사 페이지로 이동해요','질문에 솔직하게 답하면 유형을 알 수 있어요','결과 확인 후 이 페이지로 돌아오세요','아래 버튼을 눌러 내 유형을 선택하세요'].map((t,i)=>`
-      <div class="guide-step"><div class="guide-num">${i+1}</div><div class="guide-txt">${t}</div></div>`).join('')}
-    </div>
-    <div class="divider">검사를 완료했다면</div>
+    <div class="divider">이미 MBTI를 알고 있다면</div>
     <div class="result-card">
-      <h3>✅ 내 MBTI 결과를 알았어요!</h3>
-      <p>검사를 완료했나요?<br>아래 버튼을 눌러 내 유형을 선택해 보세요.</p>
+      <h3>✅ 내 MBTI 결과를 알고 있어요!</h3>
+      <p>검사 없이 바로 내 유형을 골라도 돼요.</p>
       <button class="result-btn" onclick="nav('select')">내 MBTI 유형 선택하기 →</button>
     </div>
   </div>`;
 }
 function pickAge(age,el){
+  TQ.age=age;
   document.querySelectorAll('.age-card').forEach(c=>c.classList.remove('active'));
   el.classList.add('active');
-  const msgs={child:'재미있는 그림과 쉬운 문장으로 구성된 MBTI 검사예요!',teen:'청소년을 위한 MBTI 검사예요. 진로 탐색에 도움이 돼요!',adult:'AI 기반 MBTI 검사로 나의 성격 유형을 알아보세요.'};
-  document.getElementById('testDesc').textContent=msgs[age];
+  const th=TQ_THEME[age], card=document.getElementById('tqStartCard');
+  card.className='tq-startcard tq-'+age;
+  document.getElementById('tqStartT').textContent=th.label+'용 MBTI 검사';
+  document.getElementById('testDesc').textContent=th.intro;
+  document.getElementById('tqStartBtn').textContent=th.start;
 }
 
 /* ══════════════════════════════════════════
