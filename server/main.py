@@ -873,6 +873,26 @@ async def _no_stale_pages(request, call_next):
     return resp
 
 
-# 상위 디렉터리(mbtibooktalk 루트)를 정적으로 서빙
-_root = os.path.join(os.path.dirname(__file__), "..")
-app.mount("/", StaticFiles(directory=_root, html=True), name="static")
+# 화면에 필요한 파일만 공개한다.
+# 예전에는 저장소 루트 전체를 공개해서 .git/, data/(커뮤니티 데이터·관리자 비밀번호 해시),
+# server/(소스·DB)까지 누구나 받아 갈 수 있었다.
+from fastapi.responses import FileResponse
+
+_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+_PUBLIC_PAGES = {"index.html", "admin.html"}
+
+
+@app.get("/", include_in_schema=False)
+async def _index_page():
+    return FileResponse(os.path.join(_root, "index.html"), media_type="text/html")
+
+
+@app.get("/{page}.html", include_in_schema=False)
+async def _public_page(page: str):
+    name = f"{page}.html"
+    if name not in _PUBLIC_PAGES:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return FileResponse(os.path.join(_root, name), media_type="text/html")
+
+
+app.mount("/js", StaticFiles(directory=os.path.join(_root, "js")), name="js")
