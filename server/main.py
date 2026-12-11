@@ -24,6 +24,7 @@ from .claude_chat import get_librarian_response
 from . import librarian_agent as _agent
 from . import recommend_agent as _rec
 from . import agent_core as _core
+from . import curation_search as _cur
 from . import community_store as _cs
 
 app = FastAPI(title="도서 큐레이션 API")
@@ -197,15 +198,15 @@ KDC_MAP = {
     "0": {"name": "총류",   "color": "#6C757D",
           "keywords": ["도서관","백과사전","정보학","컴퓨터","프로그래밍","인공지능","데이터","소프트웨어","IT","딥러닝"]},
     "1": {"name": "철학",   "color": "#8B5CF6",
-          "keywords": ["철학","윤리","논리","심리","심리학","인식론","형이상학","명상","마음","의식","행복"]},
+          "keywords": ["철학","윤리","논리","심리","심리학","자기계발","인간관계","인식론","형이상학","명상","마음","의식","행복"]},
     "2": {"name": "종교",   "color": "#F59E0B",
           "keywords": ["종교","불교","기독교","이슬람","성경","불경","신앙","신학","사찰","기도"]},
     "3": {"name": "사회과학","color": "#3B82F6",
           "keywords": ["사회","경제","정치","법","교육","경영","복지","행정","무역","통계","금융","부동산","토지","세금"]},
     "4": {"name": "자연과학","color": "#10B981",
-          "keywords": ["과학","수학","물리","화학","생물","천문","지구","환경","우주","생태","자연"]},
+          "keywords": ["과학","수학","물리","화학","생물","천문","지구","환경","우주","생태","자연","식물","동물","곤충","꽃","나무","공룡","바다","날씨","기후","진화","유전"]},
     "5": {"name": "기술과학","color": "#EF4444",
-          "keywords": ["기술","공학","의학","농업","건축","제조","전기","기계","의료","건강","요리","음식"]},
+          "keywords": ["기술","공학","의학","농업","건축","제조","전기","기계","의료","건강","요리","음식","원예","정원","반려동물","육아","다이어트","운동","자동차","로봇"]},
     "6": {"name": "예술",   "color": "#EC4899",
           "keywords": ["예술","음악","미술","영화","사진","디자인","스포츠","게임","그림","조각","춤","패션"]},
     "7": {"name": "언어",   "color": "#14B8A6",
@@ -576,20 +577,37 @@ async def analyze(
     if not API_KEY:
         raise HTTPException(status_code=500, detail="API 키가 설정되지 않았습니다.")
 
-    kdc_code, kdc_info = classify_keyword(keyword)
-    dr_code = DR_CODE_MAP.get(kdc_code, 11) if kdc_code else 11
+    keyword = keyword.strip()
+    base = {"key": API_KEY, "kwd": keyword, "pageNum": page, "pageSize": page_size,
+            "type_name": "도서", "sort": "S"}
 
+    async def _get(params: dict) -> Tuple[list, int]:
+        try:
+            r = await client.get(SEARCH_URL, params=params)
+            return parse_search_xml(r.text, keyword)
+        except Exception as e:
+            print(f"[curation] 검색 실패 {params.get('srchTarget', 'total')}: {e!r}")
+            return [], 0
+
+    # 제목 검색 + 전체 검색을 함께 불러와 합친 뒤, 제목에 키워드가 있는 책을 위로
     async with httpx.AsyncClient(timeout=15.0) as client:
-        search_resp = await client.get(SEARCH_URL, params={
-            "key":       API_KEY,
-            "kwd":       keyword,
-            "pageNum":   page,
-            "pageSize":  page_size,
-            "type_name": "도서",
-            "sort":      "S",
-        })
+        (title_books, title_total), (all_books, all_total) = await asyncio.gather(
+            _get({**base, "srchTarget": "title"}), _get({**base, "srchTarget": "total"}),
+        )
+    merged = _cur.merge_results(title_books, all_books)
 
-    search_books, total = parse_search_xml(search_resp.text, keyword)
+    # KDC 주제: 실제로 찾은 책들의 분류 → 없으면 키워드 사전
+    kdc_code = _cur.vote_kdc(merged, keyword)
+    if kdc_code and kdc_code in KDC_MAP:
+        kdc_info = KDC_MAP[kdc_code]
+    else:
+        kdc_code, kdc_info = classify_keyword(keyword)
+
+    search_books = _cur.rank_results(merged, keyword, kdc_code)
+    total = max(all_total, title_total)
+    matched = sum(1 for b in search_books if _cur.title_match(b["title"], keyword) > 0)
+    print(f"[curation] q_len={len(keyword)} page={page} title={len(title_books)}/{title_total} "
+          f"all={len(all_books)}/{all_total} merged={len(search_books)} title_match={matched} kdc={kdc_code}")
 
     return {
         "keyword": keyword,
