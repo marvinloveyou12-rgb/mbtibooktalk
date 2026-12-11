@@ -3,11 +3,13 @@
 import re
 from pathlib import Path
 
-HTML = (Path(__file__).resolve().parents[2] / "index.html").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+SCRIPTS = HTML + "".join(p.read_text(encoding="utf-8") for p in (ROOT / "js").glob("*.js"))
 
 
 def _defined(name: str) -> bool:
-    return re.search(rf"function\s+{name}\s*\(|(?:const|let)\s+{name}\s*=", HTML) is not None
+    return re.search(rf"function\s+{name}\s*\(|(?:const|let)\s+{name}\s*=", SCRIPTS) is not None
 
 
 def test_shared_helpers_are_defined():
