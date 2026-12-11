@@ -42,6 +42,8 @@ def _load(force: bool = False) -> None:
     if not data or not data.get("books"):
         _status.update(state="empty", error="수집된 책이 없습니다")
         return
+    for b in data["books"]:         # 예전 저장본의 붙여 쓴 연령 이름도 맞춘다
+        b["ages"] = [ks._age_label(a) for a in b.get("ages", [])]
     t0 = time.monotonic()
     kx.build(data["books"], use_embeddings=os.getenv("KIDS_EMBED", "1") != "0")
     _status.update(state="ready", fetched_at=data.get("fetched_at", ""), error="")

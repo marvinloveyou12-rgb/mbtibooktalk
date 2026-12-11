@@ -2523,7 +2523,8 @@ async function kLoadFacets(){
 function kRenderChips(){
   const f=KD.facets; if(!f) return;
   const ageCount=Object.fromEntries(f.ages);
-  document.getElementById('kdAges').innerHTML=['',...KD_AGES].map(a=>
+  const ages=[...KD_AGES.filter(a=>ageCount[a]),...f.ages.map(x=>x[0]).filter(a=>!KD_AGES.includes(a))];
+  document.getElementById('kdAges').innerHTML=['',...ages].map(a=>
     `<button class="${KD.age===a?'on':''}" onclick="kSetAge('${a}')">${a||'전체 연령'}${a&&ageCount[a]?`<i>${ageCount[a]}</i>`:''}</button>`).join('');
   document.getElementById('kdSubj').innerHTML=['',...f.subjects.slice(0,12).map(s=>s[0])].map(s=>
     `<button class="${KD.subject===s?'on':''}" onclick="kSetSubject('${kEsc(s)}')">${kEsc(s)||'전체 주제'}</button>`).join('');
