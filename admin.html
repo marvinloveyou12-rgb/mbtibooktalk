@@ -14,10 +14,11 @@
   --radius:14px;--shadow-sm:0 2px 10px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
 button,input,select{font-family:inherit;font-size:inherit}
 button{border:none;cursor:pointer;background:none}
-.wrap{max-width:880px;margin:0 auto;padding:24px 16px 60px}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 60px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .logo{font-family:'Black Han Sans',sans-serif;font-size:1.35rem}
 .logo .b{color:#FF7A45}.logo .t{color:var(--accent)}
@@ -66,6 +67,53 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .hint{font-size:.8rem;color:var(--gray)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:10px;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+/* 검색 통계 */
+:root{--c-search:#7C5CD6;--c-view:#E8833A}
+.st-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--light);border-radius:999px;padding:3px}
+.seg button{padding:6px 13px;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--gray)}
+.seg button.on{background:var(--white);color:var(--dark);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.st-bar select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.st-bar .sp{flex:1}
+.st-range{font-size:.8rem;color:var(--gray)}
+.st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.st-grid .full{grid-column:1/-1}
+.st-card h3{font-size:.95rem;margin-bottom:4px}
+.st-card .sub{font-size:.76rem;color:var(--gray);margin-bottom:12px}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--gray);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.daychart{position:relative;height:180px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:8px}
+.daychart .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:default;border-radius:4px 4px 0 0}
+.daychart .col:hover{background:rgba(0,0,0,.035)}
+.daychart .seg-s{background:var(--c-search)}
+.daychart .seg-v{background:var(--c-view)}
+.daychart .col>div:first-child{border-radius:4px 4px 0 0}
+.daygrid{position:absolute;left:0;right:0;border-top:1px dashed #EEE;font-size:.68rem;color:#AAA;pointer-events:none}
+.daygrid span{position:absolute;right:0;top:-14px}
+.dayaxis{display:flex;justify-content:space-between;font-size:.7rem;color:var(--gray);margin-top:4px}
+.tip{position:fixed;z-index:9;background:var(--dark);color:#fff;font-size:.78rem;padding:7px 10px;border-radius:8px;pointer-events:none;line-height:1.5;display:none;white-space:nowrap}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:.83rem;padding:4px 0}
+.hbar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .track{height:12px;background:var(--light);border-radius:0 4px 4px 0;overflow:hidden}
+.hbar .fill{height:100%;background:var(--c-search);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.hbar .ex{grid-column:2/-1;font-size:.74rem;color:var(--gray);margin-top:-2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl th{text-align:left;font-size:.75rem;color:var(--gray);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .q{overflow-wrap:anywhere}
+.tbl .muted{color:var(--gray);font-size:.76rem}
+.scroll{max-height:440px;overflow:auto}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--light);font-size:.72rem;font-weight:700;margin:1px 2px 1px 0;white-space:nowrap}
+.tag.zero{background:var(--danger-bg);color:var(--danger)}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:70px}
+.hours div{background:var(--c-search);border-radius:3px 3px 0 0;min-height:1px}
+.hours-ax{display:grid;grid-template-columns:repeat(24,1fr);font-size:.64rem;color:var(--gray);text-align:center;margin-top:3px}
+details.daytable summary{font-size:.78rem;color:var(--gray);cursor:pointer;margin-top:10px}
+.st-note{font-size:.76rem;color:var(--gray);margin-top:4px}
+@media (max-width:760px){ .st-grid{grid-template-columns:1fr} .hbar{grid-template-columns:84px minmax(0,1fr) 38px} }
 @media (max-width:520px){ .item img{width:40px;height:56px} }
 </style>
 </head>
@@ -103,23 +151,43 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
         <div class="err" id="pwErr"></div>
       </form>
     </div>
-    <div class="stats">
+    <div class="stats" id="commStats">
       <div class="stat"><b id="nRecs">0</b><span>추천 도서</span></div>
       <div class="stat"><b id="nRevs">0</b><span>후기</span></div>
     </div>
     <div class="tabs">
       <button class="tab active" data-tab="recs">추천 도서</button>
       <button class="tab" data-tab="reviews">후기</button>
+      <button class="tab" data-tab="stats">📊 검색 통계</button>
     </div>
-    <div class="toolbar">
+    <div id="statsView" hidden>
+      <div class="st-bar">
+        <div class="seg" id="stDays">
+          <button data-d="1">오늘</button><button data-d="7">7일</button><button data-d="30" class="on">30일</button><button data-d="90">90일</button><button data-d="0">전체</button>
+        </div>
+        <select id="stSrc">
+          <option value="">검색 + 조회 전체</option>
+          <option value="search">검색만</option>
+          <option value="view">조회만</option>
+        </select>
+        <span class="st-range" id="stRange"></span>
+        <span class="sp"></span>
+        <button class="btn btn-ghost" id="stReload">새로고침</button>
+        <button class="btn btn-primary" id="stCsv">CSV 내려받기</button>
+      </div>
+      <div class="stats" id="stTotals"></div>
+      <div id="stBody"></div>
+    </div>
+    <div class="toolbar" id="listToolbar">
       <input type="search" id="q" placeholder="제목·저자·내용 검색">
       <select id="typeFilter"><option value="">모든 유형</option></select>
       <button class="btn btn-ghost" id="refreshBtn">새로고침</button>
     </div>
-    <div class="card"><div id="list"></div></div>
+    <div class="card" id="listCard"><div id="list"></div></div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
 
 <script>
 const TYPES = ['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
@@ -237,7 +305,126 @@ $('typeFilter').addEventListener('change', render);
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   tab = t.dataset.tab;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
-  render();
+  const isStats = tab === 'stats';
+  $('statsView').hidden = !isStats; $('listToolbar').hidden = isStats; $('listCard').hidden = isStats; $('commStats').hidden = isStats;
+  if (isStats) loadStats(); else render();
+});
+
+/* ══ 검색 통계 ══ */
+let stDays = 30, stData = null;
+const nf = n => Number(n||0).toLocaleString('ko-KR');
+function hbars(rows, opt={}){
+  if (!rows.length) return '<div class="empty">아직 기록이 없어요.</div>';
+  const max = Math.max(...rows.map(r => r[1]), 1);
+  return rows.map(([lab, n, ex]) => `<div class="hbar" title="${esc(lab)}: ${nf(n)}건">
+    <span class="lab">${esc(lab)}</span><span class="track"><span class="fill" style="display:block;width:${(n/max*100).toFixed(1)}%"></span></span>
+    <span class="num">${nf(n)}</span>${ex ? `<span class="ex">${esc(ex)}</span>` : ''}</div>`).join('');
+}
+function dayChart(daily){
+  const max = Math.max(...daily.map(d => d.search + d.view), 1);
+  const step = Math.pow(10, Math.floor(Math.log10(max)));
+  const nice = Math.ceil(max / step) * step;
+  const mid = nice / 2;
+  const showAxisEvery = Math.ceil(daily.length / 8);
+  const cols = daily.map(d => {
+    const tot = d.search + d.view;
+    const hv = d.view / nice * 100, hs = d.search / nice * 100;
+    return `<div class="col" data-tip="${d.date}|${d.search}|${d.view}">${hs ? `<div class="seg-s" style="height:${hs}%"></div>` : ''}${hv ? `<div class="seg-v" style="height:${hv}%"></div>` : ''}</div>`;
+  }).join('');
+  const ax = daily.filter((_, i) => i % showAxisEvery === 0 || i === daily.length - 1)
+    .map(d => `<span>${d.date.slice(5).replace('-', '.')}</span>`).join('');
+  return `<div class="legend"><span><i style="background:var(--c-search)"></i>검색</span><span><i style="background:var(--c-view)"></i>책 조회</span></div>
+    <div class="daychart" id="dayChart">
+      <div class="daygrid" style="top:8px"><span>${nf(nice)}</span></div>
+      <div class="daygrid" style="top:calc(8px + (100% - 8px)/2)"><span>${nf(mid)}</span></div>
+      ${cols}
+    </div>
+    <div class="dayaxis">${ax}</div>
+    <details class="daytable"><summary>날짜별 표로 보기</summary>
+      <div class="scroll"><table class="tbl"><tr><th>날짜</th><th style="text-align:right">검색</th><th style="text-align:right">책 조회</th><th style="text-align:right">합계</th></tr>
+      ${daily.slice().reverse().map(d => `<tr><td>${d.date}</td><td class="n">${nf(d.search)}</td><td class="n">${nf(d.view)}</td><td class="n">${nf(d.search+d.view)}</td></tr>`).join('')}</table></div>
+    </details>`;
+}
+async function loadStats(){
+  $('stBody').innerHTML = '<div class="card empty">불러오는 중…</div>';
+  try {
+    stData = await api(`/api/admin/stats?days=${stDays}&src=${encodeURIComponent($('stSrc').value)}`);
+  } catch(err) {
+    if (err.status === 401) return logout('다시 로그인해 주세요.');
+    $('stBody').innerHTML = `<div class="card empty">${esc(err.message)}</div>`; return;
+  }
+  renderStats();
+}
+function renderStats(){
+  const s = stData, src = s.sources;
+  if (!$('stSrc').dataset.filled){
+    $('stSrc').innerHTML += Object.entries(src).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+    $('stSrc').dataset.filled = '1';
+  }
+  $('stRange').textContent = `${s.range.from} ~ ${s.range.to} (${s.range.days}일)`;
+  const t = s.totals;
+  $('stTotals').innerHTML = `
+    <div class="stat"><b>${nf(t.search)}</b><span>검색·질문</span></div>
+    <div class="stat"><b>${nf(t.view)}</b><span>책 상세 조회</span></div>
+    <div class="stat"><b>${nf(t.unique_queries)}</b><span>서로 다른 검색어</span></div>
+    <div class="stat"><b>${nf(t.zero_result)}</b><span>결과 0건 검색</span></div>`;
+  const topicRows = s.by_topic.map(([k, n]) => [k, n, (s.topic_queries[k] || []).slice(0, 3).join(' · ')]);
+  const q = s.top_queries, b = s.top_books;
+  $('stBody').innerHTML = `
+  <div class="st-grid">
+    <div class="card st-card full"><h3>날짜별 이용량</h3><div class="sub">하루에 검색·질문과 책 상세 조회가 몇 번 있었는지</div>${dayChart(s.daily)}</div>
+    <div class="card st-card"><h3>주제별 분류</h3><div class="sub">검색어·조회한 도서명을 주제로 자동 분류 · 아래 회색 글씨는 그 주제의 대표 검색어</div>${hbars(topicRows)}</div>
+    <div class="card st-card"><h3>어디서 검색했나</h3><div class="sub">기능별 이용 횟수</div>${hbars(s.by_source.map(([k, n]) => [src[k] || k, n]))}
+      ${s.by_mbti.length ? `<h3 style="margin-top:18px">MBTI 유형별</h3><div class="sub">AI 맞춤 추천·책 조회를 한 유형</div>${hbars(s.by_mbti.slice(0, 16))}` : ''}
+      ${s.by_age.length ? `<h3 style="margin-top:18px">어린이 연령별</h3><div class="sub">어린이 도서 검색·조회의 연령</div>${hbars(s.by_age)}` : ''}
+    </div>
+    <div class="card st-card"><h3>많이 검색된 검색어</h3><div class="sub">같은 문장은 띄어쓰기·대소문자를 무시하고 합쳐 셉니다 · 빨간 표시는 결과가 0건이었던 횟수</div>
+      ${q.length ? `<div class="scroll"><table class="tbl"><tr><th>#</th><th>검색어</th><th>주제</th><th style="text-align:right">횟수</th></tr>
+      ${q.map((x, i) => `<tr><td class="muted">${i+1}</td><td class="q">${esc(x.q)}<div class="muted">${x.sources.map(v => `<span class="tag">${esc(v)}</span>`).join('')}${x.zero ? `<span class="tag zero">0건 ${x.zero}회</span>` : ''} 최근 ${esc(fmt(x.last))}</div></td><td><span class="tag">${esc(x.topic)}</span></td><td class="n">${nf(x.count)}</td></tr>`).join('')}</table></div>`
+      : '<div class="empty">아직 검색어가 없어요.</div>'}</div>
+    <div class="card st-card"><h3>많이 조회된 책</h3><div class="sub">유형 방·어린이 도서에서 상세를 연 횟수</div>
+      ${b.length ? `<div class="scroll"><table class="tbl"><tr><th>#</th><th>도서</th><th style="text-align:right">횟수</th></tr>
+      ${b.map((x, i) => `<tr><td class="muted">${i+1}</td><td class="q"><b>${esc(x.title)}</b> <span class="muted">${esc(x.author)}</span><div class="muted"><span class="tag">${esc(x.src)}</span><span class="tag">${esc(x.topic)}</span>${x.mbti.map(m => `<span class="tag">${esc(m)}</span>`).join('')}${x.age ? `<span class="tag">${esc(x.age)}</span>` : ''}</div></td><td class="n">${nf(x.count)}</td></tr>`).join('')}</table></div>`
+      : '<div class="empty">아직 조회 기록이 없어요.</div>'}</div>
+    <div class="card st-card"><h3>시간대별</h3><div class="sub">몇 시에 많이 이용하나 (한국 시간)</div>
+      <div class="hours">${(() => { const m = Math.max(...s.by_hour, 1); return s.by_hour.map((n, h) => `<div style="height:${n/m*100}%" title="${h}시: ${nf(n)}건"></div>`).join(''); })()}</div>
+      <div class="hours-ax">${s.by_hour.map((_, h) => `<span>${h % 3 === 0 ? h : ''}</span>`).join('')}</div></div>
+    <div class="card st-card"><h3>최근 기록</h3><div class="sub">가장 최근 100건</div>
+      ${s.recent.length ? `<div class="scroll"><table class="tbl"><tr><th>일시</th><th>내용</th></tr>
+      ${s.recent.map(e => `<tr><td class="muted" style="white-space:nowrap">${esc(fmt(e.at))}</td><td class="q">${esc(e.q || e.title || [e.age, e.subject].filter(Boolean).join(' · '))}<div class="muted"><span class="tag">${esc(src[e.src] || e.src)}</span><span class="tag">${esc(e.topic)}</span>${[e.mbti, e.age, e.subject].filter(Boolean).map(v => `<span class="tag">${esc(v)}</span>`).join('')}${e.n === 0 ? '<span class="tag zero">결과 0건</span>' : ''}</div></td></tr>`).join('')}</table></div>`
+      : '<div class="empty">아직 기록이 없어요.</div>'}</div>
+  </div>
+  <div class="st-note">검색어는 앞 100자까지만, 이용자를 알아볼 수 있는 정보(IP·사용자 키)는 저장하지 않습니다. 날짜·주제·기능별 집계는 계속 쌓이고, 검색어 원본은 최근 3만 건까지 보관합니다.
+  ${s.status.last_error ? `<br>⚠️ 백업 오류: ${esc(s.status.last_error)}` : s.status.last_sync ? `<br>마지막 백업: ${esc(fmt(s.status.last_sync))}` : ''}</div>`;
+}
+$('stDays').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  stDays = +btn.dataset.d;
+  $('stDays').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+  loadStats();
+});
+$('stSrc').addEventListener('change', loadStats);
+$('stReload').onclick = () => loadStats().then(() => toast('새로 불러왔어요.'));
+$('stCsv').onclick = async () => {
+  try {
+    const r = await fetch(`/api/admin/stats.csv?days=${stDays}&src=${encodeURIComponent($('stSrc').value)}`, {headers:{'X-Admin-Key':key}});
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a');
+    a.href = url; a.download = `검색통계_${stData ? stData.range.from + '_' + stData.range.to : 'all'}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch(err) { toast('내려받지 못했어요: ' + err.message); }
+};
+/* 날짜별 막대 hover 툴팁 */
+document.addEventListener('mousemove', e => {
+  const col = e.target.closest && e.target.closest('.daychart .col');
+  const tip = $('tip');
+  if (!col){ tip.style.display = 'none'; return; }
+  const [d, s, v] = col.dataset.tip.split('|');
+  tip.innerHTML = `<b>${d}</b><br>검색 ${nf(s)} · 책 조회 ${nf(v)}`;
+  tip.style.display = 'block';
+  const x = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY - tip.offsetHeight - 10) + 'px';
 });
 $('typeFilter').innerHTML += TYPES.map(t => `<option>${t}</option>`).join('');
 

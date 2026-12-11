@@ -2727,7 +2727,12 @@ function kClose(){const m=document.getElementById('kdModal'); if(m) m.remove(); 
 /* ══════════════════════════════════════════
    PAGE: BOOK DETAIL
    ══════════════════════════════════════════ */
-function openBook(book) { nav('detail',{book:{...book,fromType:state.type}}); }
+function openBook(book) {
+  nav('detail',{book:{...book,fromType:state.type}});
+  /* 관리자 통계: 어떤 책이 많이 열렸는지 (제목·저자·유형만 보낸다) */
+  try{ fetch(API_BASE+'/api/stats/view',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+    body:JSON.stringify({title:String(book.title||'').slice(0,150),author:String(book.author||'').slice(0,80),mbti:state.type||''})}).catch(()=>{}); }catch(e){}
+}
 
 function renderDetail() {
   if(revUnsub){revUnsub();revUnsub=null;}

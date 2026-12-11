@@ -25,6 +25,7 @@ from . import librarian_agent as _agent
 from . import recommend_agent as _rec
 from . import agent_core as _core
 from . import community_store as _cs
+from . import search_stats as _stats
 
 app = FastAPI(title="도서 큐레이션 API")
 
@@ -85,6 +86,7 @@ print(f"[agent] 시작 상태: key={'있음' if _core.api_key_present() else '�
       f"librarian={'on' if _agent.is_enabled() else 'off'} recommend={'on' if _rec.is_enabled() else 'off'} "
       f"model={_core.MODEL}", flush=True)
 _cs.start()
+_stats.start()
 
 from . import kids_routes as _kids_routes
 app.include_router(_kids_routes.router)
@@ -94,6 +96,7 @@ _kids_routes.start()
 @app.on_event("shutdown")
 def _flush_community():
     _cs.flush()
+    _stats.flush()
 
 
 # ── YES24 Open API ───────────────────────────────────────────
@@ -355,6 +358,7 @@ async def librarian_ask(req: AskRequest):
     book_cards = await _enrich_with_books(chat["response"])
 
     vec_engine = results[0].get("vector_engine", "tfidf") if results else "tfidf"
+    _stats.record("librarian", req.query, results=len(results))
 
     return {
         "query": req.query,
@@ -419,6 +423,8 @@ async def recommend(req: RecommendRequest):
         _core.log_run("recommend", "off(ANTHROPIC_API_KEY 없음 또는 RECOMMEND_AGENT=0)→curated", 0.0)
     if out is None:
         out = _rec.default_recommendation(mbti)
+    if request:
+        _stats.record("recommend", request, mbti=mbti, results=len(out["books"]))
 
     return {
         "mbti": mbti,
@@ -539,6 +545,7 @@ async def book_search_proxy(
         _yes24_search(q, 1, 50), _yes24_search(q, 2, 50), _google_books_search(google_q),
     )
     items = [item for sub in results for item in sub]
+    _stats.record("book_search", q, results=len(items))
 
     # YES24는 필드별 검색이 없으므로 결과에서 해당 필드로 거른다
     if filter_type in field_map:
@@ -732,6 +739,53 @@ async def admin_delete(body: AdminDeleteIn, request: Request, x_admin_key: str =
     if not _cs.admin_delete(body.kind, body.group, body.id):
         raise HTTPException(status_code=404, detail="이미 삭제되었거나 없는 항목입니다.")
     return {"ok": True}
+
+
+# ── 검색·조회 통계 ─────────────────────────────────────────
+class StatsViewIn(BaseModel):
+    title: str
+    author: str = ""
+    mbti: str = ""
+
+
+_view_hits: dict[str, list[float]] = {}
+
+
+@app.post("/api/stats/view")
+async def stats_view(body: StatsViewIn, request: Request):
+    """유형 방에서 책 상세를 열면 화면이 알려 준다(통계용, IP는 저장하지 않고 남용만 막는다)."""
+    ip = _client_ip(request)
+    now = _time.time()
+    hits = [t for t in _view_hits.get(ip, []) if now - t < 60]
+    if len(hits) >= 60:
+        return {"ok": False}
+    _view_hits[ip] = hits + [now]
+    if len(_view_hits) > 5000:
+        _view_hits.clear()
+    mbti = (body.mbti or "").upper()
+    _stats.record("view_book", title=body.title, author=body.author,
+                  mbti=mbti if _rec.MBTI_RE.match(mbti) else "")
+    return {"ok": True}
+
+
+def _stats_args(days: int, src: str) -> tuple[int, str]:
+    if src and src not in _stats.SOURCES and src not in ("search", "view"):
+        raise HTTPException(status_code=400, detail="잘못된 구분")
+    return max(0, min(days, 3650)), src
+
+
+@app.get("/api/admin/stats")
+async def admin_stats(request: Request, days: int = 30, src: str = "", x_admin_key: str = Header("")):
+    _require_admin(request, x_admin_key)
+    return _stats.summary(*_stats_args(days, src))
+
+
+@app.get("/api/admin/stats.csv")
+async def admin_stats_csv(request: Request, days: int = 0, src: str = "", x_admin_key: str = Header("")):
+    _require_admin(request, x_admin_key)
+    body = _stats.export_csv(*_stats_args(days, src))
+    return Response(content=body.encode("utf-8"), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="search_stats.csv"'})
 
 
 # ── 네컷 QR 공유 ─────────────────────────────────────────────

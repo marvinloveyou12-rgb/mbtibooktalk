@@ -15,7 +15,7 @@ def test_site_files_are_served(path):
 
 @pytest.mark.parametrize("path", [
     "/.git/config", "/.git/index", "/.env", "/server/.env", "/server/main.py", "/server/nl_qa.db",
-    "/data/admin.json", "/data/community.json", "/data/log.jsonl",
+    "/data/admin.json", "/data/community.json", "/data/log.jsonl", "/data/search_stats.json",
     "/OPERATIONS.md", "/Dockerfile", "/requirements.txt", "/CLAUDE.md",
     "/js/../server/main.py", "/%2e%2e/server/main.py", "/server/skills/librarian-answer/SKILL.md",
 ])
