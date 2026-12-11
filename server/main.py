@@ -803,6 +803,66 @@ async def admin_delete(body: AdminDeleteIn, request: Request, x_admin_key: str =
     return {"ok": True}
 
 
+# ── 네컷 QR 공유 ─────────────────────────────────────────────
+from fastapi.responses import HTMLResponse
+from . import share_store as _share
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "")
+
+
+def _share_url(request: Request, share_id: str) -> str:
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}/s/{share_id}"
+
+
+@app.post("/api/share")
+async def share_upload(request: Request):
+    """네컷 JPEG을 24시간 보관하고 QR·링크로 열 수 있는 주소를 돌려준다."""
+    data = await request.body()
+    try:
+        share_id = _share.save(data, _client_ip(request))
+    except _share.ShareError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)
+    return {
+        "id": share_id,
+        "url": _share_url(request, share_id),
+        "qr": f"/api/share/{share_id}/qr.svg",
+        "expires_hours": int(_share.TTL_SEC // 3600),
+    }
+
+
+@app.get("/api/share/{share_id}.jpg")
+async def share_image(share_id: str):
+    data = _share.load(share_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="만료되었거나 없는 이미지입니다.")
+    return Response(content=data, media_type="image/jpeg",
+                    headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/api/share/{share_id}/qr.svg")
+async def share_qr(share_id: str, request: Request):
+    if _share.load(share_id) is None:
+        raise HTTPException(status_code=404, detail="만료되었거나 없는 이미지입니다.")
+    return Response(content=_share.qr_svg(_share_url(request, share_id)), media_type="image/svg+xml",
+                    headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/s/{share_id}", response_class=HTMLResponse)
+async def share_page(share_id: str):
+    if _share.load(share_id) is None:
+        return HTMLResponse(
+            "<!DOCTYPE html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<body style='font-family:sans-serif;text-align:center;padding:60px 20px'>"
+            "<h3>링크가 만료되었어요</h3><p>네컷 공유 링크는 24시간 동안만 열립니다.</p>"
+            "<a href='/'>MBTI Book Talk로 가기 →</a></body>", status_code=404)
+    return HTMLResponse(_share.viewer_html(share_id), headers={"Cache-Control": "no-store"})
+
+
 # HTML·JS에 캐시 헤더가 없으면 브라우저가 배포 전 옛 페이지를 계속 쓰므로 매번 재검증하게 한다
 @app.middleware("http")
 async def _no_stale_pages(request, call_next):
