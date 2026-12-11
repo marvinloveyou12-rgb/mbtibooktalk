@@ -785,6 +785,11 @@ img{max-width:100%}
 .kd-chips button{flex:none;border:1.5px solid #E5E7EB;background:#fff;border-radius:999px;padding:5px 11px;font-size:.76rem;cursor:pointer;font-family:inherit;color:#374151}
 .kd-chips button.on{background:#FB923C;border-color:#FB923C;color:#fff;font-weight:700}
 .kd-chips button i{font-style:normal;opacity:.6;margin-left:3px;font-size:.7rem}
+.kd-mrow{display:flex;align-items:center;gap:6px;margin:2px 0 4px}
+.kd-mrow select{flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:7px 8px;font-family:inherit;font-size:.8rem;background:#fff}
+.kd-mhead{font-weight:800;font-size:.86rem;color:#9A3412;margin:18px 2px 8px;display:flex;align-items:center;gap:6px}
+.kd-mhead:first-child{margin-top:4px}
+.kd-mhead i{font-style:normal;font-weight:600;font-size:.7rem;color:#9CA3AF}
 .kd-count{font-size:.78rem;color:#6B7280;margin:8px 2px 10px}
 .kd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
 .kd-card{cursor:pointer;min-width:0}
@@ -2452,7 +2457,7 @@ async function fetchCover(wrap, isbn, query) {
    PAGE: KIDS  (국립어린이청소년도서관 사서추천도서)
    하이브리드 검색(낱말·퍼지·의미 벡터) + 관계 그래프 + AI 길잡이
    ══════════════════════════════════════════ */
-const KD = {q:'', age:'', subject:'', books:[], shown:36, facets:null, ai:null, aiLoading:false, loading:false, err:''};
+const KD = {q:'', age:'', subject:'', month:'', books:[], shown:36, facets:null, ai:null, aiLoading:false, loading:false, err:''};
 const KD_AGES = ['유아','초등 저학년','초등 고학년','청소년'];
 const KD_SAMPLES = ['공룡을 좋아하는 7살','친구 관계로 고민하는 초등 고학년','잠자리에서 읽어 줄 그림책','과학을 좋아하는 중학생'];
 function kEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2499,6 +2504,7 @@ async function renderKids(){
     </form>
     <div class="kd-chips" id="kdAges"></div>
     <div class="kd-chips" id="kdSubj"></div>
+    <div class="kd-mrow"><span>📅</span><select id="kdMonth" onchange="kSetMonth(this.value)"><option value="">전체 기간</option></select></div>
     <div class="kd-count" id="kdCount"></div>
     <div id="kdGrid"></div>
   </div>`;
@@ -2516,8 +2522,9 @@ async function kLoadFacets(){
   const f=KD.facets, ageCount=Object.fromEntries(f.ages);
   document.getElementById('kdStats').innerHTML=`<span>📚 ${f.total}권</span>`+
     KD_AGES.filter(a=>ageCount[a]).map(a=>`<span>${a} ${ageCount[a]}</span>`).join('')+
-    (f.months[0]?`<span>최신 ${f.months[0].replace('-','년 ')}월</span>`:'');
+    (f.months[0]?`<span>${kMonthLabel(f.months[f.months.length-1][0])} ~ ${kMonthLabel(f.months[0][0])}</span>`:'');
   kRenderChips();
+  kRenderMonths();
 }
 
 function kRenderChips(){
@@ -2529,6 +2536,16 @@ function kRenderChips(){
   document.getElementById('kdSubj').innerHTML=['',...f.subjects.slice(0,12).map(s=>s[0])].map(s=>
     `<button class="${KD.subject===s?'on':''}" onclick="kSetSubject('${kEsc(s)}')">${kEsc(s)||'전체 주제'}</button>`).join('');
 }
+function kMonthLabel(m){const [y,mm]=String(m).split('-');return mm?`${y}년 ${+mm}월`:`${y}년`;}
+function kRenderMonths(){
+  const sel=document.getElementById('kdMonth'); if(!sel||!KD.facets) return;
+  const byYear={}; KD.facets.months.forEach(([m,n])=>{const y=m.slice(0,4);(byYear[y]=byYear[y]||[]).push([m,n]);});
+  sel.innerHTML='<option value="">전체 기간</option>'+Object.keys(byYear).sort().reverse().map(y=>{
+    const tot=byYear[y].reduce((a,x)=>a+x[1],0);
+    return `<optgroup label="${y}년"><option value="${y}">${y}년 전체 (${tot}권)</option>${byYear[y].map(([m,n])=>`<option value="${m}">${kMonthLabel(m)} (${n}권)</option>`).join('')}</optgroup>`;}).join('');
+  sel.value=KD.month;
+}
+function kSetMonth(m){KD.month=m;kLoadBooks();}
 function kSetAge(a){KD.age=a;kRenderChips();kLoadBooks();}
 function kSetSubject(s){KD.subject=s;kRenderChips();kLoadBooks();}
 function kSearch(e){e.preventDefault();KD.q=document.getElementById('kdQ').value.trim();kLoadBooks();}
@@ -2536,7 +2553,7 @@ function kSearch(e){e.preventDefault();KD.q=document.getElementById('kdQ').value
 async function kLoadBooks(){
   const grid=document.getElementById('kdGrid'); if(!grid) return;
   grid.innerHTML='<div class="kd-empty">책을 찾는 중…</div>';
-  const p=new URLSearchParams({q:KD.q,age:KD.age,subject:KD.subject,limit:'300'});
+  const p=new URLSearchParams({q:KD.q,age:KD.age,subject:KD.subject,month:KD.month,limit:'3000'});
   try{
     const r=await fetch(CUR.API_BASE+'/api/kids/books?'+p);
     if(!r.ok){ grid.innerHTML=`<div class="kd-empty">${r.status===503?'국립어린이청소년도서관에서 책을 받아오는 중이에요.<br>1~2분 뒤 다시 열어 주세요.':'불러오지 못했어요.'}</div>`; return; }
@@ -2547,16 +2564,24 @@ async function kLoadBooks(){
 
 function kRenderGrid(){
   const grid=document.getElementById('kdGrid'); if(!grid) return;
-  const filt=[KD.q&&`“${kEsc(KD.q)}”`,KD.age,KD.subject].filter(Boolean).join(' · ');
+  const filt=[KD.q&&`“${kEsc(KD.q)}”`,KD.age,KD.subject,KD.month&&kMonthLabel(KD.month)].filter(Boolean).join(' · ');
   document.getElementById('kdCount').innerHTML=`${filt?filt+' — ':''}<b>${KD.books.length}권</b>${KD.q?' · 관련도 순':' · 최신 추천 순'}`;
   if(!KD.books.length){ grid.innerHTML='<div class="kd-empty">맞는 책이 없어요. 다른 말로 찾아보세요.</div>'; return; }
-  grid.innerHTML=`<div class="kd-grid">${KD.books.slice(0,KD.shown).map(b=>`
+  const card=b=>`
     <div class="kd-card" data-id="${kEsc(b.id)}" onclick="kOpen('${kEsc(b.id)}')">
       ${kCover(b).replace('<div class="kd-cv"',`<div class="kd-cv"`).replace(/<\/div>$/,`${(b.ages||[])[0]?`<span class="kd-age">${kAgeShort(b.ages[0])}</span>`:''}</div>`)}
       <div class="kd-t">${kEsc(b.title)}</div>
       <div class="kd-a">${kEsc((b.author||'').split(/[;|]/)[0])}</div>
       ${KD.q&&b.why?.length?`<div class="kd-why">${b.why.map(w=>`<span>${w}</span>`).join('')}</div>`:''}
-    </div>`).join('')}</div>
+    </div>`;
+  const shown=KD.books.slice(0,KD.shown);
+  let body;
+  if(KD.q){ body=`<div class="kd-grid">${shown.map(card).join('')}</div>`; }
+  else{   /* 검색어가 없으면 추천월별로 묶어 보여 준다 */
+    const groups=[]; shown.forEach(b=>{const m=b.rec_month||'';const g=groups[groups.length-1];if(g&&g.m===m)g.list.push(b);else groups.push({m,list:[b]});});
+    body=groups.map(g=>`<div class="kd-mhead">${g.m?kMonthLabel(g.m)+' 추천':'추천월 미상'}<i>${g.list.length}권</i></div><div class="kd-grid">${g.list.map(card).join('')}</div>`).join('');
+  }
+  grid.innerHTML=`${body}
     ${KD.books.length>KD.shown?`<button class="kd-more" onclick="KD.shown+=36;kRenderGrid()">더 보기 (${KD.books.length-KD.shown}권)</button>`:''}`;
   kHydrateCovers(grid);
 }

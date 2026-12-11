@@ -210,3 +210,45 @@ def refresh_if_stale(force: bool = False) -> Optional[dict]:
     print(f"[kids] 수집 완료: {len(data['books'])}권 (표지 {with_cover}, ISBN {with_isbn}) "
           f"연령 {list(data['ages'].values())} {data['years']}년치 {secs:.0f}s 요청 {data['requests']}회 실패 {data.get('failures', 0)}회", flush=True)
     return data
+
+
+def diagnose(get: Optional[Callable[[dict], str]] = None, code: str = "_nlcy_normal0801") -> None:
+    """목록 요청 방식별 결과 수를 로그로 남긴다 (페이지 넘김·월·전체연월 확인용, 책 내용은 남기지 않음)."""
+    get = get or _fetch
+    y = datetime.now().year
+    base = {"schBdcode": code, "ext2": "1", "schOpt3": "search", "schM": "list"}
+    variants = [
+        ("연도-", {**base, "schOpt2": f"{y}-", "page": 1, "viewCount": 10}),
+        ("연도- p2", {**base, "schOpt2": f"{y}-", "page": 2, "viewCount": 10}),
+        ("연도- pageIndex2", {**base, "schOpt2": f"{y}-", "pageIndex": 2, "currentPage": 2, "pageNo": 2}),
+        ("연도- view100", {**base, "schOpt2": f"{y}-", "page": 1, "viewCount": 100}),
+        ("연도(대시없음)", {"schBdcode": code, "schOpt2": str(y), "schM": "list", "page": 1, "viewCount": 10}),
+        ("연도-12", {**base, "schOpt2": f"{y}-12"}),
+        ("연도-11", {**base, "schOpt2": f"{y}-11"}),
+        ("전체연월", {**base, "schOpt2": "-", "ext2": ""}),
+    ]
+    for name, params in variants:
+        t0 = time.monotonic()
+        try:
+            html = get(params)
+        except Exception as e:
+            print(f"[kids-diag] {name}: 실패 {e!r}", flush=True)
+            continue
+        books = parse_list(html)
+        months = sorted({b.get("rec_month", "") for b in books})
+        print(f"[kids-diag] {name}: {len(books)}권 고유 {len({b['id'] for b in books})} "
+              f"월 {months[0] if months else '-'}~{months[-1] if months else '-'} ({len(months)}개월) "
+              f"첫id {books[0]['id'] if books else '-'} {len(html)//1024}KB {time.monotonic()-t0:.1f}s", flush=True)
+        if name == "연도-":
+            for sel in ("recYear", "recMonth"):
+                m = re.search(rf'id="{sel}"[^>]*>(.*?)</select>', html, re.S)
+                vals = re.findall(r'value="([^"]*)"', m.group(1)) if m else []
+                print(f"[kids-diag] {sel} 옵션: {vals[:40]}", flush=True)
+            m = re.search(r'<(?:div|p|ul)[^>]*class="[^"]*pag[^"]*"[^>]*>.*?</(?:div|p|ul)>', html, re.S)
+            snippet = re.sub(r"\s+", " ", m.group(0))[:700] if m else "(없음)"
+            print(f"[kids-diag] 페이지 영역: {snippet}", flush=True)
+            for fn in ("fn_egov_link_page", "fn_paging", "linkPage", "goPage", "fn_page"):
+                i = html.find(fn)
+                if i >= 0:
+                    print(f"[kids-diag] {fn}: {re.sub(chr(10)+'|\\s+', ' ', html[i:i+300])}", flush=True)
+        time.sleep(1)

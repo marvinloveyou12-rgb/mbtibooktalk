@@ -134,11 +134,13 @@ def facets(st: Optional[dict] = None) -> dict:
         "total": len(books),
         "ages": Counter(a for b in books for a in b.get("ages", [])).most_common(),
         "subjects": Counter(b.get("subject") for b in books if b.get("subject")).most_common(),
-        "months": sorted({b.get("rec_month") for b in books if b.get("rec_month")}, reverse=True)[:24],
+        "months": sorted(Counter(b.get("rec_month") for b in books if b.get("rec_month")).items(), reverse=True),
     }
 
 
-def _match_filters(b: dict, age: str, subject: str) -> bool:
+def _match_filters(b: dict, age: str, subject: str, month: str = "") -> bool:
+    if month and not (b.get("rec_month") or "").startswith(month):   # "2026-12" 또는 "2026"
+        return False
     if age and not any(age.replace(" ", "") in a.replace(" ", "") for a in b.get("ages", [])):
         return False
     if subject and subject.replace(" ", "") not in (b.get("subject") or "").replace(" ", ""):
@@ -146,7 +148,7 @@ def _match_filters(b: dict, age: str, subject: str) -> bool:
     return True
 
 
-def search(query: str, *, age: str = "", subject: str = "", limit: int = 20,
+def search(query: str, *, age: str = "", subject: str = "", month: str = "", limit: int = 20,
            st: Optional[dict] = None) -> list[dict]:
     """하이브리드 검색. 각 결과에 score와 어떤 신호로 찾았는지(why)를 붙인다."""
     st = st or _state
@@ -156,7 +158,7 @@ def search(query: str, *, age: str = "", subject: str = "", limit: int = 20,
     q = (query or "").strip()
     n = len(books)
     if not q:
-        idx = [i for i in range(n) if _match_filters(books[i], age, subject)]
+        idx = [i for i in range(n) if _match_filters(books[i], age, subject, month)]
         return [{**books[i], "score": 0.0, "why": []} for i in idx[:limit]]
 
     w = (st["word"].transform([q]) @ st["W"].T).toarray().ravel()
@@ -172,7 +174,7 @@ def search(query: str, *, age: str = "", subject: str = "", limit: int = 20,
     qn = _norm(q)
     out = []
     for i, b in enumerate(books):
-        if not _match_filters(b, age, subject):
+        if not _match_filters(b, age, subject, month):
             continue
         tn = _norm(b["title"].split(":")[0])
         title_sim = SequenceMatcher(None, qn, tn).ratio() if qn and tn else 0

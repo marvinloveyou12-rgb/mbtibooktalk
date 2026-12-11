@@ -178,3 +178,20 @@ def test_api_not_ready_is_503(monkeypatch):
     import server.main as m
     kx.build([], use_embeddings=False)
     assert TestClient(m.app).get("/api/kids/books").status_code == 503
+
+
+def test_month_filter_and_month_facets():
+    books = [dict(b) for b in BOOKS]
+    books[0]["rec_month"] = "2025-03"
+    st = kx.build(books, use_embeddings=False)
+    assert [b["title"] for b in kx.search("", month="2025-03", st=st)] == ["숲속 식물 탐험"]
+    assert len(kx.search("", month="2026", st=st)) == 4          # 연도만 주면 그해 전체
+    assert kx.facets(st)["months"] == [("2026-10", 4), ("2025-03", 1)]
+
+
+def test_diagnose_logs_counts_without_book_text(capsys, monkeypatch):
+    monkeypatch.setattr(ks.time, "sleep", lambda s: None)
+    ks.diagnose(get=lambda p: HTML)
+    out = capsys.readouterr().out
+    assert "[kids-diag] 전체연월: 2권" in out
+    assert "천문학자" not in out                                   # 소개글은 로그에 남기지 않는다
