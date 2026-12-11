@@ -1964,7 +1964,7 @@ function renderRoom() {
         각 칸에서 <strong>카메라·앨범·책표지</strong> 중 선택해 채우세요.
       </p>
       <div class="necut-grid">
-        ${[0,1,2,3].map(i=>`<div class="upload-cell" id="uploadCell${i}">
+        ${[0,1,2,3].map(i=>`<div class="upload-cell" id="uploadCell${i}" style="background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)),url(img/chars/${state.type}.webp) center 18%/cover">
           <input type="file" id="photoCam${i}" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoUpload(${i},this)">
           <input type="file" id="photoAlb${i}" accept="image/*" style="display:none" onchange="handlePhotoUpload(${i},this)">
           <div class="upload-ph" id="uploadPh${i}">
@@ -2782,6 +2782,28 @@ async function _paintNecutBg(ctx,W,H,theme,color){
   return _paintNecutBg(ctx,W,H,'pastel',color);
 }
 
+/* 유형 캐릭터 이미지 (img/chars) → 실패하면 SVG 일러스트 → 그래도 실패하면 null */
+async function _loadCharImg(type){
+  try{ return await _loadImgEl(`img/chars/${type}.webp`); }catch{}
+  try{
+    const svg=(typeof CHARS!=='undefined'&&CHARS[type])||'';
+    if(svg) return await _loadImgEl('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+  }catch{}
+  return null;
+}
+/* 원형 캐릭터 아바타 (흰 테두리 + 그림자) */
+function _drawAvatar(ctx,img,cx,cy,r,ring='#fff'){
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.22)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
+  ctx.fillStyle=ring; ctx.beginPath(); ctx.arc(cx,cy,r+5,0,Math.PI*2); ctx.fill();
+  ctx.shadowColor='transparent';
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+  const k=Math.max(r*2/img.width,r*2/img.height);
+  const w=img.width*k,h=img.height*k;
+  ctx.drawImage(img,cx-w/2,cy-r-(h-r*2)*0.12,w,h);   // 얼굴이 가운데 오도록 위쪽 기준
+  ctx.restore();
+}
+
 async function composeNecut(){
   const d=MBTI_DATA[state.type];
   const theme=necutCurrentTheme();
@@ -2800,12 +2822,20 @@ async function composeNecut(){
     ctx.fillRect(0,0,W,HDR-14); ctx.fillRect(0,H-FTR+14,W,FTR-14);
   }
 
-  // header
+  // header: 캐릭터 아바타 + 유형 이름
+  const charImg=await _loadCharImg(state.type);
+  const title=`${state.type} ${d.name}`;
+  ctx.font='bold 40px "Noto Sans KR",sans-serif';
+  const AR=40, AG=18, tw=ctx.measureText(title).width;
+  const groupW=charImg?AR*2+AG+tw:tw;
+  const gx=W/2-groupW/2;
+  if(charImg) _drawAvatar(ctx,charImg,gx+AR,HDR/2+4,AR);
+  const tcx=charImg?gx+AR*2+AG+tw/2:W/2;
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillStyle=st.text; ctx.font='bold 40px "Noto Sans KR",sans-serif';
-  ctx.fillText(`${d.emoji} ${state.type} ${d.name}`,W/2,HDR/2-8);
+  ctx.fillStyle=st.text;
+  ctx.fillText(charImg?title:`${d.emoji} ${title}`,tcx,HDR/2-8);
   ctx.fillStyle=st.sub; ctx.font='500 18px "Noto Sans KR",sans-serif';
-  ctx.fillText('나의 독서 네컷',W/2,HDR/2+32);
+  ctx.fillText('나의 독서 네컷',tcx,HDR/2+32);
 
   // cells
   for(let i=0;i<4;i++){
@@ -2841,6 +2871,12 @@ async function composeNecut(){
         ctx.font='54px sans-serif'; ctx.fillText('📚',ix+IS/2,iy+IS/2-26);
         ctx.fillStyle=d.color; ctx.font='bold 18px "Noto Sans KR",sans-serif';
         _wrapText(ctx,(meta.title||'').slice(0,20),ix+IS/2,iy+IS/2+24,IS-40,24);
+      } else if(charImg){
+        // 빈 칸: 작은 캐릭터 아바타 + 칸 번호
+        _drawAvatar(ctx,charImg,ix+IS/2,iy+IS/2-16,58,_mix(d.color,.6));
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillStyle=_rgba(d.color,.75); ctx.font='600 18px "Noto Sans KR",sans-serif';
+        ctx.fillText('사진 '+(i+1),ix+IS/2,iy+IS/2+68);
       } else {
         ctx.font='52px sans-serif'; ctx.fillText('📷',ix+IS/2,iy+IS/2-10);
         ctx.fillStyle=_rgba(d.color,.7); ctx.font='600 18px "Noto Sans KR",sans-serif';
