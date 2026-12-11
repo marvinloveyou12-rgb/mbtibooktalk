@@ -391,6 +391,15 @@ img{max-width:100%}
 .rev-ta:focus{border-color:var(--green)}
 .rev-sub{padding:9px 20px;background:var(--green);color:var(--white);border-radius:28px;font-size:.88rem;font-weight:700;transition:background .2s}
 .rev-sub:hover{background:var(--green-d)}.rev-sub:disabled{background:#ccc;cursor:default}
+.detail-from{display:inline-flex;align-items:center;gap:6px;margin:6px 0 10px;padding:3px 10px 3px 3px;border-radius:20px;background:rgba(255,255,255,.9);color:var(--c);font-size:.74rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.detail-from img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 15%;border:2px solid var(--c);background:#fff}
+.reason-talk{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+.reason-talk .reason-box{flex:1;margin-bottom:0;position:relative}
+.reason-talk .reason-box::before{content:'';position:absolute;left:-12px;top:22px;border:8px solid transparent;border-left:0;border-right-color:var(--yellow)}
+.reason-av{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid;background:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.rev-who{display:inline-flex;align-items:center;gap:7px}
+.rev-av{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:center 15%;border:2px solid;background:#fff}
+.back-av{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:center 15%;vertical-align:middle;margin:-3px 6px 0 2px;background:#fff}
 .rev-item{background:var(--white);border-radius:14px;padding:14px 16px;margin-bottom:11px;box-shadow:var(--shadow-sm)}
 .rev-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .rev-mbti{display:inline-block;padding:3px 11px;border-radius:18px;font-size:.76rem;font-weight:700;color:var(--white)}
@@ -2380,13 +2389,17 @@ function renderDetail() {
       <div class="detail-title">${_e(b.title)||'알 수 없는 책'}</div>
       <div class="detail-author">${_e(b.author)}</div>
       <div class="detail-pub">${_e(b.publisher)}</div>
+      ${MBTI_DATA[fromType]?`<div class="detail-from" style="--c:${d.color}"><img src="img/chars/${fromType}.webp" alt="" onerror="this.style.display='none'">${fromType} ${d.name} 방의 추천 책</div>`:''}
       <button class="heart-big${localHearted?' hearted':''}" id="heartBig" onclick="toggleDetailHeart(${_e(JSON.stringify(bk))},${isCurated},${_e(JSON.stringify(bookKey))})">
         ${localHearted?'❤️':'🤍'} <span id="hdCount">${localCount}</span> 하트
       </button>
     </div>
   </div>
   <div class="inner">
-    ${b.reason?`<div class="reason-box"><div class="reason-label">💡 이 유형에 추천하는 이유</div><div class="reason-text">${b.reason}</div></div>`:''}
+    ${b.reason?`<div class="reason-talk">
+      ${MBTI_DATA[fromType]?`<img class="reason-av" src="img/chars/${fromType}.webp" alt="${fromType} 캐릭터" style="border-color:${d.color}" onerror="this.style.display='none'">`:''}
+      <div class="reason-box"><div class="reason-label">💡 ${MBTI_DATA[fromType]?`${fromType} ${d.name}에게 추천하는 이유`:'이 유형에 추천하는 이유'}</div><div class="reason-text">${b.reason}</div></div>
+    </div>`:''}
     <div class="sec-card" style="padding:18px;margin-bottom:18px">
       <div class="sec-title">🔗 바로가기</div>
       <div class="link-grid">
@@ -2407,7 +2420,7 @@ function renderDetail() {
       </div>
       <div id="revList"><div class="loader"><span></span><span></span><span></span></div></div>
     </div>
-    <button class="back-btn" onclick="goBack()">← ${b.fromType||state.type} 방으로 돌아가기</button>
+    <button class="back-btn" onclick="goBack()">← ${MBTI_DATA[fromType]?`<img class="back-av" src="img/chars/${fromType}.webp" alt="" onerror="this.style.display='none'">`:''}${b.fromType||state.type} 방으로 돌아가기</button>
   </div>`;
 
   // cover
@@ -2485,7 +2498,8 @@ function renderRevs(reviews, bk) {
     const el=document.createElement('div');el.className='rev-item';
     const col=(MBTI_DATA[r.mbti]||{}).color||'#888';
     const ds=r.dateStr||(r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('ko-KR'):'');
-    el.innerHTML=`<div class="rev-head"><span class="rev-mbti" style="background:${col}">${_e(r.mbti)}</span><span class="rev-date">${_e(ds)}</span></div><div class="rev-text">${_e(r.text)}</div>`;
+    const av=MBTI_DATA[r.mbti]?`<img class="rev-av" src="img/chars/${r.mbti}.webp" alt="" style="border-color:${col}" onerror="this.style.display='none'">`:'';
+    el.innerHTML=`<div class="rev-head"><span class="rev-who">${av}<span class="rev-mbti" style="background:${col}">${_e(r.mbti)}</span></span><span class="rev-date">${_e(ds)}</span></div><div class="rev-text">${_e(r.text)}</div>`;
     list.appendChild(el);
   });
 }
