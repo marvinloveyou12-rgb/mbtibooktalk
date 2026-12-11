@@ -232,6 +232,17 @@ img{max-width:100%}
 }
 .go-btn.ready{opacity:1;pointer-events:all}.go-btn.ready:hover{background:var(--green-d)}
 
+/* ── LANDING CHARACTERS ── */
+.land-crew{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:22px;cursor:pointer;position:relative;z-index:1}
+.land-av{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:center 15%;background:#fff;border:3px solid;
+  box-shadow:0 6px 16px rgba(0,0,0,.12);margin:0 -4px;animation:landBob 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.land-av.big{width:92px;height:92px;z-index:2;margin:0 2px}
+.land-crew:hover .land-av{animation-duration:1.2s}
+@keyframes landBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.land-crew-cap{text-align:center;font-size:.82rem;color:var(--gray);margin-top:10px;position:relative;z-index:1}
+@media(max-width:420px){.land-av{width:52px;height:52px}.land-av.big{width:78px;height:78px}}
+@media(prefers-reduced-motion:reduce){.land-av{animation:none}}
+
 /* ── TYPE ROOM HERO ── */
 .room-hero{
   padding:30px 24px 26px;text-align:center;color:var(--white);position:relative;overflow:hidden;
@@ -1738,6 +1749,10 @@ function renderLanding() {
         <span class="btn-arr">›</span>
       </button>
     </div>
+    <div class="land-crew" onclick="nav('select')" title="내 유형 캐릭터 만나러 가기">
+      ${['INTP','ISFJ','ENFP','ESTP','INFJ'].map((t,i)=>`<img class="land-av${i===2?' big':''}" style="--d:${i*0.25}s;border-color:${MBTI_DATA[t].color}" src="img/chars/${t}.webp" alt="${t} 캐릭터" onerror="this.style.display='none'">`).join('')}
+    </div>
+    <div class="land-crew-cap">16가지 유형 친구들이 기다리고 있어요 ✨</div>
   </div>`;
 }
 
