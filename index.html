@@ -636,7 +636,26 @@ img{max-width:100%}
   padding:20px;margin-bottom:20px;
   box-shadow:0 2px 12px rgba(15,118,110,.08);
 }
-.lib-resp-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.lib-resp-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.lib-resp-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.lib-resp-badges .lib-resp-badge{margin-left:0}
+.lib-resp-title{white-space:nowrap}
+.lib-fmt{white-space:normal!important;font-size:.93rem;line-height:1.75}
+.lib-fmt .lib-block{margin:0 0 14px}
+.lib-fmt .lib-block:last-child{margin-bottom:0}
+.lib-fmt .lib-h{font-weight:800;color:#0F766E;font-size:.95rem;margin-bottom:6px}
+.lib-fmt ul{list-style:none;margin:0;padding:0}
+.lib-fmt li{position:relative;padding:7px 10px 7px 26px;margin:5px 0;background:rgba(255,255,255,.7);border-radius:10px}
+.lib-fmt li::before{content:"•";position:absolute;left:11px;top:6px;color:#0D9488;font-weight:900}
+.lib-fmt li.num::before{content:attr(data-n);font-size:.8rem;top:8px}
+.lib-fmt .lib-sub{display:block;font-size:.82rem;color:#4B5563;margin-top:3px}
+.lib-fmt .lib-note{font-size:.78rem;color:#6B7280;background:rgba(255,255,255,.6);border-radius:8px;padding:8px 10px}
+.lib-fmt .lib-book{font-weight:800;color:#134E4A}
+.lib-fmt a{color:#0F766E;text-decoration:underline;word-break:break-all}
+.lib-mode-note{font-size:.74rem;color:#92400E;background:#FFFBEB;border-radius:8px;padding:7px 10px;margin:-4px 0 12px}
+.lib-tech{margin-top:12px;font-size:.72rem;color:#6B7280}
+.lib-tech summary{cursor:pointer}
+.lib-tech .lib-resp-badge{margin-left:0}
 .lib-resp-icon{font-size:1.8rem}
 .lib-resp-title{font-weight:800;font-size:1rem;color:#0F766E}
 .lib-resp-badge{
@@ -1429,6 +1448,40 @@ function renderAiRec(data) {
     fetchCover(document.getElementById('aiRecCover' + i), b.isbn, (b.title + ' ' + (b.author || '')).trim()));
 }
 
+// 답변 텍스트 → 읽기 쉬운 HTML (문단·제목·목록·『도서명』·[n] 인용·링크)
+function libFormat(text) {
+  const inline = t => _e(t)
+    .replace(/『([^』]{1,80})』/g, '<span class="lib-book">『$1』</span>')
+    .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[(\d{1,2})\]/g, '<span class="lib-cite" data-n="$1">[$1]</span>');
+  const HEAD = /^(💡|📋|📚|📌|📖|✅|🔎|🧭)\s*/;
+  return String(text || '').trim().split(/\n\s*\n/).map(block => {
+    const lines = block.split('\n');
+    let html = '', list = [];
+    const flush = () => { if (list.length) { html += `<ul>${list.join('')}</ul>`; list = []; } };
+    lines.forEach((raw, i) => {
+      const line = raw.trim();
+      if (!line) return;
+      let m;
+      if (/^(→|->)\s*/.test(line) && list.length) {          // 바로 위 항목의 보충 설명
+        list[list.length - 1] = list[list.length - 1].replace(/<\/li>$/, `<span class="lib-sub">${inline(line.replace(/^(→|->)\s*/, ''))}</span></li>`);
+      } else if ((m = line.match(/^[•\-·]\s*(.+)$/))) {
+        list.push(`<li>${inline(m[1])}</li>`);
+      } else if ((m = line.match(/^(\d{1,2})[.)]\s+(.+)$/))) {
+        list.push(`<li class="num" data-n="${m[1]}">${inline(m[2])}</li>`);
+      } else if (i === 0 && HEAD.test(line) && lines.length > 1) {
+        flush(); html += `<div class="lib-h">${inline(line)}</div>`;
+      } else if (/^※/.test(line)) {
+        flush(); html += `<div class="lib-note">${inline(line)}</div>`;
+      } else {
+        flush(); html += `<div>${inline(line)}</div>`;
+      }
+    });
+    flush();
+    return `<div class="lib-block">${html}</div>`;
+  }).join('');
+}
+
 function libRender(data) {
   const body = document.getElementById('libBody');
   const claudeBadge = data.response_mode === 'agent'
@@ -1476,10 +1529,7 @@ function libRender(data) {
     : '';
 
   // 답변 본문의 [n] 인용 번호를 강조 표시 (HTML 이스케이프 후 정규식 치환)
-  const safeText = _e(data.response).replace(
-    /\[(\d{1,2})\]/g,
-    '<span class="lib-cite" data-n="$1">[$1]</span>'
-  );
+  const safeText = libFormat(data.response);
 
   const _lastQuery = data.query || '';
   const _lastTier  = tier;
@@ -1491,16 +1541,20 @@ function libRender(data) {
       <div class="lib-resp-header">
         <span class="lib-resp-icon">📚</span>
         <span class="lib-resp-title">사서의 답변</span>
+      </div>
+      <div class="lib-resp-badges">
         ${claudeBadge}
         ${tierBadge}
-        ${scoreBadge}
-        ${wBadge}
         ${data.data4lib_count > 0
           ? `<span class="lib-resp-badge" style="background:#FDF4FF;color:#7E22CE">정보나루 ${data.data4lib_count}건</span>`
           : ''}
       </div>
-      <div class="lib-resp-text">${safeText}</div>
+      ${data.response_mode === 'agent' ? '' : `<div class="lib-mode-note">ℹ️ 지금은 AI Agent 대신 검색 결과를 요약한 기본 답변이에요.${data.agent_fallback ? ' (AI 응답 지연으로 대체)' : ''}</div>`}
+      <div class="lib-resp-text lib-fmt">${safeText}</div>
       ${libAgentSteps(data.agent_steps)}
+      <details class="lib-tech"><summary>검색 세부 정보</summary>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${scoreBadge}${wBadge}</div>
+      </details>
       <div id="lib-feedback-area" style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #E5E7EB">
         <span style="font-size:.78rem;color:#6B7280;align-self:center">이 답변이 도움이 됐나요?</span>
         <button onclick="libFeedback(true,'${_e(_lastQuery)}','${_lastTier}',${_lastTscore},${_lastNscore})"

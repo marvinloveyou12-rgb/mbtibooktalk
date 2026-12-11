@@ -4,6 +4,7 @@ Claude API 없이 동작하며, 검색 결과와 정보나루 도서 데이터�
 """
 
 import os
+import re
 
 from .data4lib import search_books
 
@@ -44,84 +45,83 @@ def _classify_tier(results: list[dict]) -> str:
         return "low"
 
 
+_SENT_RE = re.compile(r"(?<=[.!?。])\s+|(?<=다\.)|(?<=요\.)")
+
+
+def _clean(text: str) -> str:
+    """원문 답변의 공백·불릿 기호를 정리한다."""
+    text = re.sub(r"[ \t\u00a0]+", " ", text or "")
+    text = re.sub(r"\s*[■□▶▷◆◇●○•]\s*", " · ", text)
+    return re.sub(r"\s*\n\s*", " ", text).strip(" ·")
+
+
+def _summary(text: str, limit: int) -> str:
+    """앞부분을 문장 단위로 잘라 limit 글자 안쪽으로 요약한다."""
+    text = _clean(text)
+    if len(text) <= limit:
+        return text
+    out = ""
+    for sent in _SENT_RE.split(text):
+        sent = sent.strip()
+        if not sent:
+            continue
+        if out and len(out) + len(sent) + 1 > limit:
+            break
+        out = f"{out} {sent}".strip()
+    if not out or len(out) > limit:
+        out = text[:limit].rsplit(" ", 1)[0]
+    return out.rstrip(" ,·") + " …"
+
+
+def _question_title(q: str, limit: int = 48) -> str:
+    q = _clean(q)
+    return q if len(q) <= limit else q[:limit].rstrip() + "…"
+
+
+def _book_lines(d4l_books: list[dict]) -> list[str]:
+    lines = []
+    for b in d4l_books:
+        meta = ", ".join(filter(None, [b.get("publisher", ""), str(b.get("pub_year", "") or "")]))
+        lines.append(
+            f"• 『{b.get('title', '')}』 — {b.get('authors') or '저자 미상'}"
+            + (f" ({meta})" if meta else "")
+            + f" · 대출 {b.get('loan_count', 0)}회"
+        )
+    return lines
+
+
 def _build_response(
     user_query: str,
     results: list[dict],
     d4l_books: list[dict],
     tier: str,
 ) -> str:
-    lines = []
+    """AI 없이 만드는 기본 답변. 원문 전체는 아래 '참고한 Q&A' 카드에 있으므로
+    여기서는 핵심만 짧게, 문단·목록으로 나눠 보여 준다. [n]은 참고 카드 번호."""
+    blocks: list[str] = []
 
     if tier == "high":
         top = results[0]
-        ans_lib  = top.get("answer_lib", "국립중앙도서관")
-        ans_date = top.get("answer_date", "")
-        answer   = (top.get("answer") or "").strip()
-
-        lines.append(f"안녕하세요. 「{user_query}」에 대해 안내해 드립니다.\n")
-        lines.append(answer)
-        if ans_lib or ans_date:
-            meta = " | ".join(filter(None, [ans_lib, ans_date]))
-            lines.append(f"\n※ 출처: 국립중앙도서관 「사서에게 물어보세요」 ({meta})")
-
+        blocks.append(f"💡 핵심 답변\n{_summary(top.get('answer', ''), 260)} [1]")
         if len(results) > 1:
-            lines.append("\n\n📋 관련 추가 Q&A")
-            for r in results[1:4]:
-                q = (r.get("question") or "").strip().replace("\n", " ")[:100]
-                a = (r.get("answer") or "").strip().replace("\n", " ")[:200]
-                lines.append(f"• {q}\n  → {a}…")
-
+            blocks.append("📋 함께 볼 만한 사서 답변\n" + "\n".join(
+                f"• {_question_title(r.get('question', ''))} [{i}]"
+                for i, r in enumerate(results[1:4], 2)))
     elif tier == "mid":
-        lines.append(f"※ 참고 자료를 기반으로 보완 답변드립니다.\n")
-        lines.append(f"「{user_query}」와 관련하여 아래 자료를 안내해 드립니다.\n")
+        blocks.append("💡 질문과 비슷한 사서 답변을 찾았어요\n" + "\n".join(
+            f"• {_question_title(r.get('question', ''))} [{i}]\n  → {_summary(r.get('answer', ''), 110)}"
+            for i, r in enumerate(results[:3], 1)))
+    else:
+        blocks.append("💡 질문과 딱 맞는 사서 답변은 찾지 못했어요.\n"
+                      "아래 대출 통계 추천 도서와 참고 자료를 확인해 보세요.")
 
-        for i, r in enumerate(results[:3], 1):
-            q       = (r.get("question") or "").strip().replace("\n", " ")[:120]
-            a       = (r.get("answer") or "").strip().replace("\n", " ")[:350]
-            ans_lib = r.get("answer_lib", "")
-            lines.append(f"[{i}] {q}")
-            lines.append(f"   → {a}…")
-            if ans_lib:
-                lines.append(f"   (답변: {ans_lib})")
-            lines.append("")
-
-        lines.append(
-            "더 정확한 정보는 국립중앙도서관 「사서에게 물어보세요」 서비스를 이용해 주세요.\n"
-            "→ https://www.nl.go.kr/ask/"
-        )
-
-    else:  # low
-        lines.append(
-            "※ 본 답변은 국립중앙도서관 Q&A DB에 직접 매칭되는 자료가 없어, "
-            "정보나루 대출 통계 데이터를 기반으로 안내드립니다.\n"
-        )
-        if not d4l_books:
-            lines.append(
-                f"「{user_query}」에 대한 자세한 안내가 필요하시면, "
-                "국립중앙도서관 「사서에게 물어보세요」 서비스를 이용해 주세요.\n"
-                "→ https://www.nl.go.kr/ask/"
-            )
-
-    # 정보나루 추천 도서 섹션 (tier 무관 공통)
     if d4l_books:
-        lines.append("\n\n📚 정보나루 실제 대출 통계 기반 추천 도서")
-        for i, b in enumerate(d4l_books, 1):
-            title   = b.get("title", "")
-            authors = b.get("authors", "저자 미상")
-            pub     = b.get("publisher", "")
-            year    = b.get("pub_year", "")
-            cls_nm  = b.get("class_nm", "")
-            loans   = b.get("loan_count", 0)
-            pub_info = f"{pub}" + (f", {year}" if year else "")
-            lines.append(
-                f"{i}. 『{title}』 / {authors}"
-                + (f" / {pub_info}" if pub_info.strip(",") else "")
-                + (f" — {cls_nm}" if cls_nm else "")
-                + f" (대출 {loans}회)"
-            )
-        lines.append("※ 위 목록은 정보나루 도서관 실제 대출 통계 기반입니다.")
+        blocks.append("📚 도서관에서 많이 빌린 관련 도서\n" + "\n".join(_book_lines(d4l_books)))
 
-    return "\n".join(lines).strip()
+    if tier != "high":
+        blocks.append("※ 더 정확한 안내는 국립중앙도서관 「사서에게 물어보세요」 https://www.nl.go.kr/ask/")
+
+    return "\n\n".join(blocks).strip()
 
 
 def get_librarian_response(user_query: str, search_results: list[dict]) -> dict:
@@ -137,7 +137,8 @@ def get_librarian_response(user_query: str, search_results: list[dict]) -> dict:
         "response":      response,
         "used_claude":   False,
         "source_count":  len(search_results),
-        "cited_indices": [],
+        "cited_indices": sorted({int(n) for n in re.findall(r"\[(\d{1,2})\]", response)
+                                 if 1 <= int(n) <= len(search_results)}),
         "response_mode": "general" if tier == "low" else "rag",
         "response_tier": tier,
         "top_score":     round(top_score, 5),
