@@ -21,6 +21,7 @@ from .crawler import crawl_state, run_crawl
 from .search_engine import hybrid_search, build_index, invalidate_cache
 from .search_engine import build_index as _build_index
 from .claude_chat import get_librarian_response
+from . import librarian_agent as _agent
 from . import community_store as _cs
 
 app = FastAPI(title="도서 큐레이션 API")
@@ -332,20 +333,55 @@ async def _enrich_with_books(answer_text: str, max_books: int = 5) -> list[dict]
     return [r for r in results if r]
 
 
+async def _catalog_search(q: str) -> list[dict]:
+    """Agent의 search_book_catalog 도구 — YES24 우선, 없으면 Google Books."""
+    return (await _yes24_search(q, 1, 5)) or (await _google_books_search(q, 5))
+
+
+def _format_sources(results: list[dict]) -> list[dict]:
+    return [{
+        "rec_key": r.get("rec_key"),
+        "question": r.get("question", "")[:150],
+        "answer": r.get("answer", "")[:400],
+        "subject": r.get("subject", ""),
+        "answer_date": r.get("answer_date", ""),
+        "answer_lib": r.get("answer_lib", ""),
+        "search_type": r.get("search_type", ""),
+        "score": round(r.get("combined_score", r.get("score", 0)), 4),
+        "kw_rrf": round(r.get("kw_rrf", 0), 5),
+        "vec_rrf": round(r.get("vec_rrf", 0), 5),
+        "source_url": NL_QA_VIEW_URL.format(rec_key=r.get("rec_key", "")),
+    } for r in results]
+
+
+async def _template_answer(query: str, top_k: int) -> dict:
+    """기존 방식: 하이브리드 검색 1회 + 정해진 문장 틀. Agent를 못 쓸 때의 대체 경로."""
+    loop = asyncio.get_running_loop()
+    results = await loop.run_in_executor(None, hybrid_search, query, top_k)
+    chat = await loop.run_in_executor(None, get_librarian_response, query, results)
+    return {**chat, "sources": results, "agent_steps": []}
+
+
 @app.post("/api/librarian/ask")
 async def librarian_ask(req: AskRequest):
     if not req.query.strip():
         raise HTTPException(status_code=400, detail="질문을 입력해주세요.")
 
-    # 1) 하이브리드 검색 (벡터 7 : 키워드 3, RRF 정규화)
-    results = await asyncio.get_event_loop().run_in_executor(
-        None, hybrid_search, req.query, req.top_k
-    )
+    # 1) AI 사서 Agent — Claude가 검색 도구를 골라 쓰며 근거를 모으고 답한다
+    chat = None
+    agent_error = ""
+    if _agent.is_enabled():
+        try:
+            chat = await _agent.LibrarianAgent(catalog_search=_catalog_search).run(req.query)
+        except Exception as e:
+            agent_error = type(e).__name__
+            print(f"[librarian] agent 실패 → 템플릿 답변으로 대체: {e!r}")
 
-    # 2) Claude 사서 응답 생성 (RAG)
-    chat = await asyncio.get_event_loop().run_in_executor(
-        None, get_librarian_response, req.query, results
-    )
+    # 2) Agent가 꺼져 있거나 실패하면 기존 템플릿 답변
+    if chat is None:
+        chat = await _template_answer(req.query, req.top_k)
+
+    results = chat["sources"]
 
     # 3) 응답 본문 『도서명』 → 국중도 도서검색 API 메타데이터 보강
     book_cards = await _enrich_with_books(chat["response"])
@@ -368,19 +404,14 @@ async def librarian_ask(req: AskRequest):
             "keyword": float(os.getenv("HYBRID_KEYWORD_WEIGHT", "0.3")),
         },
         "vector_engine": vec_engine,
-        "sources": [{
-            "rec_key": r.get("rec_key"),
-            "question": r.get("question", "")[:150],
-            "answer": r.get("answer", "")[:400],
-            "subject": r.get("subject", ""),
-            "answer_date": r.get("answer_date", ""),
-            "answer_lib": r.get("answer_lib", ""),
-            "search_type": r.get("search_type", ""),
-            "score": round(r.get("combined_score", r.get("score", 0)), 4),
-            "kw_rrf": round(r.get("kw_rrf", 0), 5),
-            "vec_rrf": round(r.get("vec_rrf", 0), 5),
-            "source_url": NL_QA_VIEW_URL.format(rec_key=r.get("rec_key", "")),
-        } for r in results],
+        "agent_steps": [{
+            "tool": s["tool"],
+            "input": _agent.summarize_input(s["input"]),
+            "result_count": s["result_count"],
+            "error": s["error"],
+        } for s in chat.get("agent_steps", [])],
+        "agent_fallback": agent_error,
+        "sources": _format_sources(results),
         "book_cards": book_cards,
     }
 

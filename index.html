@@ -1357,9 +1357,27 @@ async function libAsk(e) {
   }
 }
 
+// AI 사서 Agent가 실제로 호출한 도구 목록 (접이식)
+const LIB_TOOL_LABEL = {
+  search_qa_db: '📋 사서 Q&A 검색',
+  search_loan_stats: '📈 대출 통계 조회',
+  search_book_catalog: '📖 도서 목록 확인',
+};
+function libAgentSteps(steps) {
+  if(!steps || !steps.length) return '';
+  const items = steps.map((s, i) => `<li style="margin:2px 0">${i+1}. ${LIB_TOOL_LABEL[s.tool] || _e(s.tool)}
+    <span style="color:#6B7280">「${_e(s.input)}」 → ${s.error ? '오류' : s.result_count + '건'}</span></li>`).join('');
+  return `<details style="margin-top:10px;font-size:.76rem;color:#374151;background:#F9FAFB;border-radius:8px;padding:8px 12px">
+    <summary style="cursor:pointer;font-weight:600">🤖 Agent 작업 과정 (${steps.length}단계)</summary>
+    <ol style="list-style:none;padding:6px 0 0;margin:0">${items}</ol>
+  </details>`;
+}
+
 function libRender(data) {
   const body = document.getElementById('libBody');
-  const claudeBadge = data.used_claude
+  const claudeBadge = data.response_mode === 'agent'
+    ? '<span class="lib-resp-badge">Claude Agent</span>'
+    : data.used_claude
     ? '<span class="lib-resp-badge">Claude AI</span>'
     : '<span class="lib-resp-badge" style="background:#FEF3C7;color:#92400E">기본 요약</span>';
 
@@ -1426,6 +1444,7 @@ function libRender(data) {
           : ''}
       </div>
       <div class="lib-resp-text">${safeText}</div>
+      ${libAgentSteps(data.agent_steps)}
       <div id="lib-feedback-area" style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #E5E7EB">
         <span style="font-size:.78rem;color:#6B7280;align-self:center">이 답변이 도움이 됐나요?</span>
         <button onclick="libFeedback(true,'${_e(_lastQuery)}','${_lastTier}',${_lastTscore},${_lastNscore})"

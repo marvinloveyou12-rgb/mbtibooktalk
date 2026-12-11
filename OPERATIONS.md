@@ -64,6 +64,7 @@
 | `ADMIN_PASSWORD` | 관리자 초기·복구용 비밀번호 | 관리자 페이지 사용 불가 |
 | `NL_API_KEY` | 국립중앙도서관 API | 국중도 검색 불가 |
 | `DATA4LIB_API_KEY` | 정보나루 API | 사서 Q&A 보강 불가 |
+| `ANTHROPIC_API_KEY` | AI 사서 Agent (Claude) | 기존 템플릿 답변으로 동작 |
 | `SEMANTIC_ENABLED=0` (변수) | 무료 CPU 과부하 방지용 시맨틱 검색 끄기 | 500/503 오류 위험 |
 
 시크릿을 바꾸면 Space가 자동 재시작되고, 1~3분 뒤 반영됩니다.
@@ -105,3 +106,21 @@ git push origin main     # GitHub + HF Space에 한 번에 배포
 | GitHub data가 갱신 안 됨 | status의 `github.last_error` (대개 토큰 만료) |
 | 사이트 500/503 오류 | Space 페이지 Running 배지 → CPU/RAM, Logs → Container 탭 |
 | 관리자 로그인 안 됨 | 10분 차단 여부, 비밀번호 분실 시 2번 항목 참고 |
+
+## 8. AI 사서 Agent
+
+`/api/librarian/ask`는 Claude Agent(`server/librarian_agent.py`)가 처리합니다.
+Agent는 사서 Q&A 검색, 정보나루 대출 통계, 도서 목록 검색을 도구로 골라 쓰고,
+`server/skills/librarian-answer/SKILL.md`의 규칙(『』 표기, [n] 출처 인용, 추측 금지)에 따라 답합니다.
+
+| 환경변수 | 설명 | 기본값 |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude API 키. 없으면 Agent를 끄고 기존 템플릿 답변 | — |
+| `LIBRARIAN_AGENT` | `0`이면 키가 있어도 Agent 끄기 | `1` |
+| `LIBRARIAN_MODEL` | 사용할 모델 | `claude-opus-5-5` |
+| `LIBRARIAN_EFFORT` | `low` / `medium` / `high` | `medium` |
+| `LIBRARIAN_MAX_TURNS` | 질문당 최대 호출 횟수 | `6` |
+| `LIBRARIAN_TIMEOUT` | 질문당 시간 상한(초) | `60` |
+
+Agent가 실패하거나 시간을 넘기면 자동으로 기존 템플릿 답변을 돌려주고, 응답의 `agent_fallback`에 원인을 남깁니다.
+테스트: `python -m pytest server/tests -q` (가짜 클라이언트 사용, API 키 불필요)
