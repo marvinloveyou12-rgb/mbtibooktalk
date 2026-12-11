@@ -8,7 +8,7 @@ from server.main import app
 client = TestClient(app)
 
 
-@pytest.mark.parametrize("path", ["/", "/index.html", "/admin.html", "/js/data.js", "/js/chars.js"])
+@pytest.mark.parametrize("path", ["/", "/index.html", "/admin.html", "/js/data.js", "/js/chars.js", "/img/chars/INTJ.webp", "/img/chars/ESFP.webp"])
 def test_site_files_are_served(path):
     assert client.get(path).status_code == 200
 
