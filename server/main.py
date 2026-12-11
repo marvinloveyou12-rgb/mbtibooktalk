@@ -914,3 +914,5 @@ async def _public_page(page: str):
 
 
 app.mount("/js", StaticFiles(directory=os.path.join(_root, "js")), name="js")
+if os.path.isdir(os.path.join(_root, "img")):
+    app.mount("/img", StaticFiles(directory=os.path.join(_root, "img")), name="img")

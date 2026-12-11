@@ -200,6 +200,7 @@ img{max-width:100%}
 .type-code{font-family:'Black Han Sans',sans-serif;font-size:1.05rem;margin-bottom:2px}
 .type-name{font-size:.62rem;color:var(--gray);margin-bottom:6px}
 .type-char{display:block;width:100%;line-height:0}
+.type-char img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;display:block;border-radius:0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px)}
 .type-char svg{width:100%;height:auto;display:block;border-radius:0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px)}
 
 .sel-preview{
@@ -762,6 +763,14 @@ img{max-width:100%}
 
 <!-- chars.js (캐릭터 SVG) -->
 <script src="js/chars.js"></script>
+<script>
+/* 캐릭터 이미지(img/chars/*.webp)를 못 불러오면 SVG 일러스트로 대체 */
+function charFallback(img, t){
+  img.onerror = null;
+  const svg = (typeof CHARS!=='undefined' && CHARS[t]) || '';
+  if (svg) img.outerHTML = svg; else img.style.display = 'none';
+}
+</script>
 <!-- data.js (MBTI data) -->
 <script src="js/data.js"></script>
 
@@ -1799,7 +1808,7 @@ function renderSelect() {
           <div class="type-code" style="color:${d.color}">${t}</div>
           <div class="type-name">${d.name}</div>
           ${_participantBadge(t)}
-          <div class="type-char">${(typeof CHARS!=='undefined'&&CHARS[t])||`<div style="font-size:2rem;padding:12px 0">${d.emoji}</div>`}</div>
+          <div class="type-char"><img src="img/chars/${t}.webp" alt="${t} ${d.name} 캐릭터" loading="lazy" decoding="async" onerror="charFallback(this,'${t}')"></div>
         </div>`;}).join('')}
       </div>
     </div>`).join('')}
