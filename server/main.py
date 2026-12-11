@@ -23,6 +23,7 @@ from .search_engine import build_index as _build_index
 from .claude_chat import get_librarian_response
 from . import librarian_agent as _agent
 from . import recommend_agent as _rec
+from . import agent_core as _core
 from . import community_store as _cs
 
 app = FastAPI(title="도서 큐레이션 API")
@@ -80,6 +81,9 @@ def _startup():
             print(f"[startup] semantic index 빌드 스킵: {e}")
 
 _threading.Thread(target=_startup, daemon=True).start()
+print(f"[agent] 시작 상태: key={'있음' if _core.api_key_present() else '없음'} "
+      f"librarian={'on' if _agent.is_enabled() else 'off'} recommend={'on' if _rec.is_enabled() else 'off'} "
+      f"model={_core.MODEL}", flush=True)
 _cs.start()
 
 
@@ -372,11 +376,19 @@ async def librarian_ask(req: AskRequest):
     chat = None
     agent_error = ""
     if _agent.is_enabled():
+        agent = _agent.LibrarianAgent(catalog_search=_catalog_search)
+        t0 = _time.monotonic()
         try:
-            chat = await _agent.LibrarianAgent(catalog_search=_catalog_search).run(req.query)
+            chat = await agent.run(req.query)
+            _core.log_run("librarian", "ok", _time.monotonic() - t0, model=agent.model,
+                          steps=agent.steps, usage=agent.usage,
+                          extra=f"tier={chat.get('response_tier')} cites={len(chat.get('cited_indices', []))} q_len={len(req.query)}")
         except Exception as e:
             agent_error = type(e).__name__
-            print(f"[librarian] agent 실패 → 템플릿 답변으로 대체: {e!r}")
+            _core.log_run("librarian", "FAIL→template", _time.monotonic() - t0, model=agent.model,
+                          steps=agent.steps, usage=agent.usage, error=repr(e)[:300])
+    else:
+        _core.log_run("librarian", "off(ANTHROPIC_API_KEY 없음 또는 LIBRARIAN_AGENT=0)→template", 0.0)
 
     # 2) Agent가 꺼져 있거나 실패하면 기존 템플릿 답변
     if chat is None:
@@ -437,13 +449,19 @@ async def recommend(req: RecommendRequest):
     out = None
     agent_error = ""
     if _rec.is_enabled():
+        agent = _rec.RecommendAgent(community_recs=_community_recs, catalog_search=_catalog_search)
+        t0 = _time.monotonic()
         try:
-            out = await _rec.RecommendAgent(
-                community_recs=_community_recs, catalog_search=_catalog_search,
-            ).run(mbti, request)
+            out = await agent.run(mbti, request)
+            _core.log_run("recommend", "ok", _time.monotonic() - t0, model=agent.model,
+                          steps=agent.steps, usage=agent.usage,
+                          extra=f"mbti={mbti} books={len(out['books'])} dropped={out.get('dropped', 0)} req_len={len(request)}")
         except Exception as e:
             agent_error = type(e).__name__
-            print(f"[recommend] agent 실패 → 기본 큐레이션으로 대체: {e!r}")
+            _core.log_run("recommend", "FAIL→curated", _time.monotonic() - t0, model=agent.model,
+                          steps=agent.steps, usage=agent.usage, error=repr(e)[:300])
+    else:
+        _core.log_run("recommend", "off(ANTHROPIC_API_KEY 없음 또는 RECOMMEND_AGENT=0)→curated", 0.0)
     if out is None:
         out = _rec.default_recommendation(mbti)
 
