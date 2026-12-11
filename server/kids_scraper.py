@@ -46,8 +46,13 @@ def _clean(text: str) -> str:
 
 def parse_age_tabs(html: str) -> dict[str, str]:
     """연령 탭 코드 → 이름. 못 읽으면 기본값."""
-    found = {code: _clean(name) for code, name in _TAB.findall(html) if _clean(name)}
+    found = {code: _age_label(name) for code, name in _TAB.findall(html) if _clean(name)}
     return found or dict(DEFAULT_AGES)
+
+
+def _age_label(name: str) -> str:
+    """사이트는 '초등저학년'처럼 붙여 쓰기도 한다 → '초등 저학년'으로 맞춘다."""
+    return re.sub(r"^초등\s*", "초등 ", _clean(name))
 
 
 def parse_list(html: str) -> list[dict]:

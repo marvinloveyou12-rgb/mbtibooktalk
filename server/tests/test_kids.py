@@ -48,6 +48,8 @@ def test_parse_list_reads_all_fields():
 
 def test_parse_age_tabs():
     assert ks.parse_age_tabs(HTML) == {"_nlcy_normal0801": "유아", "_nlcy_normal0802": "초등 저학년"}
+    squashed = HTML.replace("<span>초등 저학년</span>", "<span>초등저학년</span>")
+    assert ks.parse_age_tabs(squashed)["_nlcy_normal0802"] == "초등 저학년"
 
 
 def test_scrape_walks_ages_years_pages_and_merges_ages():
