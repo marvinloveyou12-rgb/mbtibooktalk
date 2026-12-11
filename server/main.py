@@ -24,7 +24,6 @@ from .claude_chat import get_librarian_response
 from . import librarian_agent as _agent
 from . import recommend_agent as _rec
 from . import agent_core as _core
-from . import curation_search as _cur
 from . import community_store as _cs
 
 app = FastAPI(title="도서 큐레이션 API")
@@ -195,55 +194,6 @@ NL_QA_VIEW_URL = "https://www.nl.go.kr/NL/contents/N30501000000.do?schM=view&ack
 
 # Claude 답변 본문에서 『도서명』을 추출해 도서 검색 API와 연동하기 위한 정규식
 _BOOK_TITLE_RE = re.compile(r"『([^』]{1,60})』")
-
-
-# ── KDC 분류 매핑 ───────────────────────────────────────────
-KDC_MAP = {
-    "0": {"name": "총류",   "color": "#6C757D",
-          "keywords": ["도서관","백과사전","정보학","컴퓨터","프로그래밍","인공지능","데이터","소프트웨어","IT","딥러닝"]},
-    "1": {"name": "철학",   "color": "#8B5CF6",
-          "keywords": ["철학","윤리","논리","심리","심리학","자기계발","인간관계","인식론","형이상학","명상","마음","의식","행복"]},
-    "2": {"name": "종교",   "color": "#F59E0B",
-          "keywords": ["종교","불교","기독교","이슬람","성경","불경","신앙","신학","사찰","기도"]},
-    "3": {"name": "사회과학","color": "#3B82F6",
-          "keywords": ["사회","경제","정치","법","교육","경영","복지","행정","무역","통계","금융","부동산","토지","세금"]},
-    "4": {"name": "자연과학","color": "#10B981",
-          "keywords": ["과학","수학","물리","화학","생물","천문","지구","환경","우주","생태","자연","식물","동물","곤충","꽃","나무","공룡","바다","날씨","기후","진화","유전"]},
-    "5": {"name": "기술과학","color": "#EF4444",
-          "keywords": ["기술","공학","의학","농업","건축","제조","전기","기계","의료","건강","요리","음식","원예","정원","반려동물","육아","다이어트","운동","자동차","로봇"]},
-    "6": {"name": "예술",   "color": "#EC4899",
-          "keywords": ["예술","음악","미술","영화","사진","디자인","스포츠","게임","그림","조각","춤","패션"]},
-    "7": {"name": "언어",   "color": "#14B8A6",
-          "keywords": ["언어","한국어","영어","일본어","중국어","문법","번역","어학","외국어"]},
-    "8": {"name": "문학",   "color": "#F97316",
-          "keywords": ["문학","소설","시","수필","희곡","동화","만화","웹툰","픽션","이야기","단편","장편"]},
-    "9": {"name": "역사",   "color": "#84CC16",
-          "keywords": ["역사","지리","한국사","세계사","전쟁","문화","문명","고고학","고대","근대","조선","일제"]},
-}
-
-DR_CODE_MAP = {
-    "0": 5, "1": 6, "2": 6, "3": 5,
-    "4": 4, "5": 4, "6": 6, "7": 6,
-    "8": 11, "9": 6,
-}
-
-DR_CODE_NAME = {4: "자연과학", 5: "사회과학", 6: "인문과학", 11: "문학"}
-
-
-def classify_keyword(keyword: str) -> Tuple[Optional[str], dict]:
-    scores = {kdc: 0 for kdc in KDC_MAP}
-    for kdc, info in KDC_MAP.items():
-        for kw in info["keywords"]:
-            if keyword == kw:
-                scores[kdc] += 10
-            elif kw in keyword:
-                scores[kdc] += 3
-            elif keyword in kw:
-                scores[kdc] += 2
-    best = max(scores, key=scores.get)
-    if scores[best] == 0:
-        return None, {"name": "미분류", "color": "#9CA3AF"}
-    return best, KDC_MAP[best]
 
 
 def strip_html(text: str) -> str:
@@ -568,65 +518,6 @@ async def librarian_stats():
         "db_count": count_items(),
         "crawl_stage": crawl_state["stage"],
         "crawl_running": crawl_state["running"],
-    }
-
-
-# ── 도서 분류 + 검색 결과 엔드포인트 ─────────────────────────
-@app.get("/api/analyze")
-async def analyze(
-    keyword: str = Query(..., description="검색 키워드"),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=5, le=50),
-):
-    if not API_KEY:
-        raise HTTPException(status_code=500, detail="API 키가 설정되지 않았습니다.")
-
-    keyword = keyword.strip()
-    base = {"key": API_KEY, "kwd": keyword, "pageNum": page, "pageSize": page_size,
-            "type_name": "도서", "sort": "S"}
-
-    async def _get(params: dict) -> Tuple[list, int]:
-        try:
-            r = await client.get(SEARCH_URL, params=params)
-            return parse_search_xml(r.text, keyword)
-        except Exception as e:
-            print(f"[curation] 검색 실패 {params.get('srchTarget', 'total')}: {e!r}")
-            return [], 0
-
-    # 제목 검색 + 전체 검색을 함께 불러와 합친 뒤, 제목에 키워드가 있는 책을 위로
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        (title_books, title_total), (all_books, all_total) = await asyncio.gather(
-            _get({**base, "srchTarget": "title"}), _get({**base, "srchTarget": "total"}),
-        )
-    merged = _cur.merge_results(title_books, all_books)
-
-    # KDC 주제: 실제로 찾은 책들의 분류 → 없으면 키워드 사전
-    kdc_code = _cur.vote_kdc(merged, keyword)
-    if kdc_code and kdc_code in KDC_MAP:
-        kdc_info = KDC_MAP[kdc_code]
-    else:
-        kdc_code, kdc_info = classify_keyword(keyword)
-
-    search_books = _cur.rank_results(merged, keyword, kdc_code)
-    total = max(all_total, title_total)
-    matched = sum(1 for b in search_books if _cur.title_match(b["title"], keyword) > 0)
-    print(f"[curation] q_len={len(keyword)} page={page} title={len(title_books)}/{title_total} "
-          f"all={len(all_books)}/{all_total} merged={len(search_books)} title_match={matched} kdc={kdc_code}")
-
-    return {
-        "keyword": keyword,
-        "kdc": {
-            "code":    kdc_code,
-            "name":    kdc_info.get("name", "미분류"),
-            "color":   kdc_info.get("color", "#9CA3AF"),
-        },
-        "pagination": {
-            "page":        page,
-            "page_size":   page_size,
-            "total":       total,
-            "total_pages": (total + page_size - 1) // page_size if total else 0,
-        },
-        "search_results": search_books,
     }
 
 
