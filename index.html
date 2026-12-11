@@ -233,7 +233,14 @@ img{max-width:100%}
   position:absolute;font-size:9rem;opacity:.1;top:50%;left:50%;
   transform:translate(-50%,-50%);pointer-events:none;
 }
-.room-type{font-family:'Black Han Sans',sans-serif;font-size:3rem;position:relative}
+.room-avatar{position:relative;width:128px;height:128px;margin:0 auto 6px;border-radius:50%;overflow:hidden;
+  border:4px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.18);background:#fff;animation:avatarPop .45s ease-out}
+.room-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
+.room-avatar svg{width:100%;height:100%;display:block}
+@keyframes avatarPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:480px){.room-avatar{width:104px;height:104px}}
+.pill-av{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:center 15%;vertical-align:middle;margin:-3px 2px 0 -6px;background:#fff;border:1.5px solid rgba(255,255,255,.9)}
+.room-type{font-family:'Black Han Sans',sans-serif;font-size:2.6rem;line-height:1.1;position:relative}
 .room-korean{font-size:1rem;opacity:.9;margin-bottom:10px;position:relative}
 .room-traits{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;position:relative}
 .trait{background:rgba(255,255,255,.25);padding:4px 12px;border-radius:20px;font-size:.76rem;font-weight:700}
@@ -1852,12 +1859,12 @@ function renderRoom() {
   <div class="type-switch" id="typeSwitchBar">
     ${ALL.map(t=>`<button class="type-pill${t===state.type?' active':''}"
       style="${t===state.type?'background:'+MBTI_DATA[t].color+';border-color:'+MBTI_DATA[t].color:''}"
-      onclick="switchType('${t}')">${MBTI_DATA[t].emoji} ${t}</button>`).join('')}
+      onclick="switchType('${t}')"><img class="pill-av" src="img/chars/${t}.webp" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${MBTI_DATA[t].emoji}'))"> ${t}</button>`).join('')}
   </div>
 
   <!-- hero -->
   <div class="room-hero" id="roomHero" style="background:linear-gradient(135deg,${d.color}CC,${d.color})">
-    <div class="room-hero-bg">${d.emoji}</div>
+    <div class="room-avatar"><img src="img/chars/${state.type}.webp" alt="${state.type} ${d.name} 캐릭터" onerror="charFallback(this,'${state.type}')"></div>
     <div class="room-type">${state.type}</div>
     <div class="room-korean">${d.emoji} ${d.name}</div>
     <div class="room-traits">${d.traits.map(t=>`<span class="trait">${t}</span>`).join('')}</div>
