@@ -1357,9 +1357,78 @@ async function libAsk(e) {
   }
 }
 
+// AI 사서 Agent가 실제로 호출한 도구 목록 (접이식)
+const LIB_TOOL_LABEL = {
+  search_qa_db: '📋 사서 Q&A 검색',
+  search_loan_stats: '📈 대출 통계 조회',
+  search_book_catalog: '📖 도서 목록 확인',
+  get_curated_books: '📌 큐레이션 목록 확인',
+  get_community_recs: '👥 커뮤니티 추천 확인',
+};
+function libAgentSteps(steps) {
+  if(!steps || !steps.length) return '';
+  const items = steps.map((s, i) => `<li style="margin:2px 0">${i+1}. ${LIB_TOOL_LABEL[s.tool] || _e(s.tool)}
+    <span style="color:#6B7280">「${_e(s.input)}」 → ${s.error ? '오류' : s.result_count + '건'}</span></li>`).join('');
+  return `<details style="margin-top:10px;font-size:.76rem;color:#374151;background:#F9FAFB;border-radius:8px;padding:8px 12px">
+    <summary style="cursor:pointer;font-weight:600">🤖 Agent 작업 과정 (${steps.length}단계)</summary>
+    <ol style="list-style:none;padding:6px 0 0;margin:0">${items}</ol>
+  </details>`;
+}
+
+// ── 맞춤 추천 Agent ──
+const AI_REC_SOURCE = {curated:'큐레이션', community:'커뮤니티 추천', loan_stats:'대출 통계', catalog:'도서 목록'};
+async function askAiRec() {
+  const btn = document.getElementById('aiRecBtn');
+  const box = document.getElementById('aiRecResult');
+  const request = (document.getElementById('aiRecInput').value || '').trim();
+  const mbti = state.type;
+  btn.disabled = true;
+  box.innerHTML = `<div style="font-size:.8rem;color:var(--gray);margin-top:10px">🤖 AI가 책을 고르는 중이에요… (최대 1분)</div><div class="loader"><span></span><span></span><span></span></div>`;
+  try {
+    const res = await fetch(`${LIB.API_BASE}/api/recommend`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({mbti, request}),
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(state.type !== mbti) return;   // 그사이 유형을 바꿨으면 버린다
+    renderAiRec(data);
+  } catch(e) {
+    box.innerHTML = `<div style="font-size:.8rem;color:#B91C1C;margin-top:10px">추천을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+function renderAiRec(data) {
+  const box = document.getElementById('aiRecResult');
+  if(!box) return;
+  const badge = data.used_claude
+    ? '<span class="lib-resp-badge">Claude Agent</span>'
+    : '<span class="lib-resp-badge" style="background:#FEF3C7;color:#92400E">기본 큐레이션</span>';
+  const cards = (data.books || []).map((b, i) => `
+    <div class="book-card" style="cursor:default">
+      <div class="cover-wrap" id="aiRecCover${i}"><div class="cover-ph">📚</div></div>
+      <div class="book-info">
+        <div class="book-title">${_e(b.title)}</div>
+        <div class="book-author">${_e(b.author)}</div>
+        <div style="font-size:.74rem;color:#374151;line-height:1.5;margin-top:6px">${_e(b.reason)}</div>
+        ${b.fit ? `<div style="font-size:.7rem;color:#4338CA;margin-top:4px">🧠 ${_e(b.fit)}</div>` : ''}
+        <div style="margin-top:6px"><span class="lib-src-badge" style="background:#F3F4F6;color:#4B5563">${_e(AI_REC_SOURCE[b.source] || b.source)}</span></div>
+      </div>
+    </div>`).join('');
+  box.innerHTML = `
+    <div style="margin-top:12px;font-size:.82rem;line-height:1.6">${badge} ${_e(data.summary)}</div>
+    <div class="book-grid" style="margin:12px 0 4px">${cards}</div>
+    ${libAgentSteps(data.agent_steps)}`;
+  (data.books || []).forEach((b, i) =>
+    fetchCover(document.getElementById('aiRecCover' + i), b.isbn, (b.title + ' ' + (b.author || '')).trim()));
+}
+
 function libRender(data) {
   const body = document.getElementById('libBody');
-  const claudeBadge = data.used_claude
+  const claudeBadge = data.response_mode === 'agent'
+    ? '<span class="lib-resp-badge">Claude Agent</span>'
+    : data.used_claude
     ? '<span class="lib-resp-badge">Claude AI</span>'
     : '<span class="lib-resp-badge" style="background:#FEF3C7;color:#92400E">기본 요약</span>';
 
@@ -1426,6 +1495,7 @@ function libRender(data) {
           : ''}
       </div>
       <div class="lib-resp-text">${safeText}</div>
+      ${libAgentSteps(data.agent_steps)}
       <div id="lib-feedback-area" style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #E5E7EB">
         <span style="font-size:.78rem;color:#6B7280;align-self:center">이 답변이 도움이 됐나요?</span>
         <button onclick="libFeedback(true,'${_e(_lastQuery)}','${_lastTier}',${_lastTscore},${_lastNscore})"
@@ -1756,6 +1826,13 @@ function renderRoom() {
         <div style="font-size:.83rem;color:var(--gray);line-height:1.6;background:var(--white);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-sm);border-left:4px solid ${d.color}">
           <strong style="color:${d.color}">📌 ${state.type} 선정 기준</strong><br>${d.selectReason}
         </div>
+      </div>
+      <div style="background:var(--white);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm);margin-bottom:16px;border-left:4px solid ${d.color}">
+        <div style="font-weight:700;font-size:.92rem;margin-bottom:6px">🤖 나에게 맞는 책 찾기 <span style="font-size:.72rem;font-weight:500;color:var(--gray)">AI 맞춤 추천</span></div>
+        <div style="font-size:.76rem;color:var(--gray);margin-bottom:8px;line-height:1.5">지금 상황이나 원하는 책을 적으면, AI가 ${state.type} 인지 기능·커뮤니티 추천·대출 통계를 살펴 골라 드려요.</div>
+        <textarea class="form-ta" id="aiRecInput" maxlength="300" style="min-height:58px" placeholder="예: 요즘 번아웃인데 가볍게 읽을 책 / 출퇴근길에 읽을 짧은 소설"></textarea>
+        <button class="form-sub" id="aiRecBtn" style="background:${d.color}" onclick="askAiRec()">✨ AI 맞춤 추천 받기</button>
+        <div id="aiRecResult"></div>
       </div>
       <div class="book-grid" id="curatedGrid"></div>
     </div>
