@@ -87,10 +87,9 @@ print(f"[agent] 시작 상태: key={'있음' if _core.api_key_present() else '�
       f"model={_core.MODEL}", flush=True)
 _cs.start()
 
-# 국립어린이청소년도서관 사서추천도서 페이지 구조 조사 (임시, 수집기 완성 후 제거)
-from . import kids_probe as _kids_probe
-if os.getenv("KIDS_PROBE", "1") != "0":
-    _kids_probe.start()
+from . import kids_routes as _kids_routes
+app.include_router(_kids_routes.router)
+_kids_routes.start()
 
 
 @app.on_event("shutdown")

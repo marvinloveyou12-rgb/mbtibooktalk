@@ -753,6 +753,84 @@ img{max-width:100%}
 .lib-empty{text-align:center;padding:48px 0;color:var(--gray)}
 .lib-loading{text-align:center;padding:40px 0;color:var(--gray)}
 .lib-loading .spinner{border-top-color:#0F766E}
+/* ── 어린이·청소년 사서추천도서 ── */
+.kd-hero{background:linear-gradient(135deg,#FB923C,#F472B6);padding:26px 22px 22px;color:#fff;border-radius:0 0 24px 24px;position:relative;overflow:hidden}
+.kd-hero h2{font-family:'Black Han Sans',sans-serif;font-size:1.5rem;margin:4px 0 6px;font-weight:400}
+.kd-hero p{font-size:.84rem;opacity:.95;line-height:1.55;margin:0}
+.kd-hero .kd-crew{position:absolute;right:10px;bottom:6px;display:flex}
+.kd-hero .kd-crew img{width:46px;height:46px;border-radius:50%;border:2px solid #fff;object-fit:cover;margin-left:-10px;background:#fff}
+.kd-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.kd-stats span{background:rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700}
+.kd-ask{background:#fff;border:2px solid #FED7AA;border-radius:18px;padding:14px;margin-bottom:16px;box-shadow:0 4px 14px rgba(251,146,60,.12)}
+.kd-ask-t{font-weight:800;font-size:.92rem;color:#C2410C;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.kd-ask-row{display:flex;gap:8px}
+.kd-ask-row input,.kd-search input{flex:1;min-width:0;border:1.5px solid #E5E7EB;border-radius:12px;padding:11px 12px;font-size:.9rem;font-family:inherit;outline:none}
+.kd-ask-row input:focus,.kd-search input:focus{border-color:#FB923C}
+.kd-ask-row button,.kd-search button{border:none;border-radius:12px;padding:0 16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#FB923C,#F472B6);cursor:pointer;font-family:inherit;white-space:nowrap}
+.kd-samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kd-samples button{border:1px solid #FED7AA;background:#FFF7ED;color:#9A3412;border-radius:999px;padding:4px 10px;font-size:.74rem;cursor:pointer;font-family:inherit}
+.kd-ai-out{margin-top:12px}
+.kd-bubble{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.kd-bubble img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #FDBA74;background:#fff}
+.kd-bubble div{background:#FFF7ED;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:.84rem;line-height:1.55;color:#431407}
+.kd-picks{display:flex;flex-direction:column;gap:10px}
+.kd-pick{display:flex;gap:10px;background:#FFFBF5;border:1px solid #FFEDD5;border-radius:14px;padding:10px;cursor:pointer}
+.kd-pick .kd-cv{width:62px;flex:none}
+.kd-pick b{font-size:.88rem;display:block;margin-bottom:2px}
+.kd-pick .kd-reason{font-size:.8rem;line-height:1.5;color:#374151}
+.kd-pick .kd-tip{font-size:.75rem;color:#C2410C;margin-top:4px}
+.kd-steps{font-size:.7rem;color:#9CA3AF;margin-top:8px}
+.kd-search{display:flex;gap:8px;margin-bottom:10px}
+.kd-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none}
+.kd-chips button{flex:none;border:1.5px solid #E5E7EB;background:#fff;border-radius:999px;padding:5px 11px;font-size:.76rem;cursor:pointer;font-family:inherit;color:#374151}
+.kd-chips button.on{background:#FB923C;border-color:#FB923C;color:#fff;font-weight:700}
+.kd-chips button i{font-style:normal;opacity:.6;margin-left:3px;font-size:.7rem}
+.kd-count{font-size:.78rem;color:#6B7280;margin:8px 2px 10px}
+.kd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.kd-card{cursor:pointer;min-width:0}
+.kd-cv{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#FFEDD5,#FCE7F3);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.kd-cv img.cover-img{width:100%;height:100%;object-fit:cover;display:block}
+.kd-cv .cover-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:.68rem;font-weight:700;color:#9A3412;line-height:1.3}
+.kd-age{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.92);color:#C2410C;border-radius:6px;padding:1px 5px;font-size:.6rem;font-weight:800}
+.kd-card .kd-t{font-size:.76rem;font-weight:700;margin-top:6px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kd-card .kd-a{font-size:.68rem;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kd-why{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.kd-why span{font-size:.58rem;background:#EEF2FF;color:#4338CA;border-radius:4px;padding:0 4px}
+.kd-more{display:block;margin:18px auto 0;border:1.5px solid #FDBA74;background:#fff;color:#C2410C;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;font-family:inherit}
+.kd-empty{text-align:center;color:#9CA3AF;font-size:.85rem;padding:30px 0}
+.kd-modal{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.kd-sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px 28px;position:relative;animation:kdUp .25s ease}
+@keyframes kdUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.kd-x{position:absolute;right:12px;top:10px;border:none;background:#F3F4F6;width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer}
+.kd-top{display:flex;gap:14px}
+.kd-top .kd-cv{width:108px;flex:none}
+.kd-top h3{font-size:1.05rem;margin:2px 28px 6px 0;line-height:1.35}
+.kd-meta{font-size:.78rem;color:#4B5563;line-height:1.6}
+.kd-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.kd-tags span{font-size:.68rem;border-radius:6px;padding:2px 6px;background:#FFF7ED;color:#C2410C;font-weight:700}
+.kd-tags span.kw{background:#F0FDF4;color:#15803D}
+.kd-intro{font-size:.85rem;line-height:1.7;color:#1F2937;background:#FAFAF9;border-radius:12px;padding:12px;margin:14px 0 10px;white-space:pre-line}
+.kd-links{display:flex;gap:8px}
+.kd-links a{flex:1;text-align:center;font-size:.78rem;font-weight:700;border-radius:10px;padding:9px 0;text-decoration:none}
+.kd-links a.nl{background:#FFF7ED;color:#C2410C}
+.kd-links a.y{background:#EEF2FF;color:#4338CA}
+.kd-sec{font-weight:800;font-size:.9rem;margin:18px 0 4px}
+.kd-sec small{font-weight:400;color:#9CA3AF;font-size:.72rem;margin-left:4px}
+.kd-net{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto}
+.kd-net svg{position:absolute;inset:0;width:100%;height:100%}
+.kd-node{position:absolute;transform:translate(-50%,-50%);width:17%;cursor:pointer;transition:transform .2s}
+.kd-node:hover{transform:translate(-50%,-50%) scale(1.08)}
+.kd-node.center{width:20%;cursor:default}
+.kd-node .kd-cv{border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.kd-node.center .kd-cv{border-color:#FB923C}
+.kd-node .kd-nt{font-size:.56rem;text-align:center;line-height:1.2;margin-top:2px;max-height:2.4em;overflow:hidden;color:#374151}
+.kd-elabel{position:absolute;transform:translate(-50%,-50%);font-size:.55rem;background:#fff;border:1px solid #FED7AA;color:#9A3412;border-radius:6px;padding:0 4px;white-space:nowrap;pointer-events:none;max-width:30%;overflow:hidden;text-overflow:ellipsis}
+.kd-rel{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.kd-rel div{display:flex;gap:8px;align-items:center;font-size:.76rem;cursor:pointer;padding:4px;border-radius:8px}
+.kd-rel div:hover{background:#FFF7ED}
+.kd-rel .kd-cv{width:34px;flex:none}
+.kd-rel .cover-ph,.kd-node .cover-ph{font-size:.5rem}
+.kd-rel em{font-style:normal;color:#9A3412;font-size:.68rem}
 </style>
 </head>
 <body>
@@ -779,6 +857,7 @@ img{max-width:100%}
 <div id="pg-detail"   class="page"></div>
 <div id="pg-curation"   class="page"></div>
 <div id="pg-librarian" class="page"></div>
+<div id="pg-kids"      class="page"></div>
 
 <!-- FAB -->
 <button class="fab hidden" id="fab" onclick="nav('room',{tab:'search'})">+</button>
@@ -1089,6 +1168,7 @@ function renderPage() {
   else if(state.page==='detail') renderDetail();
   else if(state.page==='curation') renderCuration();
   else if(state.page==='librarian') renderLibrarian();
+  else if(state.page==='kids') renderKids();
 }
 
 /* ══════════════════════════════════════════
@@ -1763,6 +1843,14 @@ function renderLanding() {
         </div>
         <span class="btn-arr">›</span>
       </button>
+      <button class="main-btn" style="background:linear-gradient(135deg,#FB923C,#F472B6)" onclick="nav('kids')">
+        <div class="btn-icon">🧸</div>
+        <div class="btn-text">
+          <span class="btn-line1">어린이·청소년 사서추천도서</span>
+          <span class="btn-line2">AI 길잡이 · 표지로 한눈에 보기</span>
+        </div>
+        <span class="btn-arr">›</span>
+      </button>
     </div>
     <div class="land-crew" onclick="nav('select')" title="내 유형 캐릭터 만나러 가기">
       ${['INTP','ISFJ','ENFP','ESTP','INFJ'].map((t,i)=>`<img class="land-av${i===2?' big':''}" style="--d:${i*0.25}s;border-color:${MBTI_DATA[t].color}" src="img/chars/${t}.webp" alt="${t} 캐릭터" onerror="this.style.display='none'">`).join('')}
@@ -2359,6 +2447,190 @@ async function fetchCover(wrap, isbn, query) {
   img.src=url;
   const ph=wrap.querySelector('.cover-ph');if(ph)ph.style.display='none';
 }
+
+/* ══════════════════════════════════════════
+   PAGE: KIDS  (국립어린이청소년도서관 사서추천도서)
+   하이브리드 검색(낱말·퍼지·의미 벡터) + 관계 그래프 + AI 길잡이
+   ══════════════════════════════════════════ */
+const KD = {q:'', age:'', subject:'', books:[], shown:36, facets:null, ai:null, aiLoading:false, loading:false, err:''};
+const KD_AGES = ['유아','초등 저학년','초등 고학년','청소년'];
+const KD_SAMPLES = ['공룡을 좋아하는 7살','친구 관계로 고민하는 초등 고학년','잠자리에서 읽어 줄 그림책','과학을 좋아하는 중학생'];
+function kEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function kAgeShort(a){return ({'유아':'유아','초등 저학년':'초저','초등 고학년':'초고','청소년':'청소년'})[a]||a;}
+
+function kCover(b){
+  const ph=`<div class="cover-ph">${kEsc(b.title)}</div>`;
+  if(!b.cover) return `<div class="kd-cv" data-isbn="${kEsc(b.isbn||'')}" data-q="${kEsc(b.title)}">${ph}</div>`;
+  return `<div class="kd-cv">${ph}<img class="cover-img" loading="lazy" src="${kEsc(b.cover)}" alt="${kEsc(b.title)} 표지" onerror="kCoverFail(this)" onload="this.previousElementSibling.style.display='none'"></div>`;
+}
+function kCoverFail(img){
+  const wrap=img.parentElement, b=KD._byId?.[img.closest('[data-id]')?.dataset.id];
+  img.remove();
+  fetchCover(wrap, b?.isbn||'', b?.title||'');
+}
+function kHydrateCovers(root){
+  root.querySelectorAll('.kd-cv[data-q]').forEach(el=>{fetchCover(el, el.dataset.isbn, el.dataset.q); el.removeAttribute('data-q');});
+}
+function kRemember(list){KD._byId=KD._byId||{}; list.forEach(b=>KD._byId[b.id]=b);}
+
+async function renderKids(){
+  const el=document.getElementById('pg-kids');
+  el.innerHTML=`
+  <div class="kd-hero">
+    <div style="font-size:.78rem;font-weight:700;opacity:.9">국립어린이청소년도서관 × AI</div>
+    <h2>어린이·청소년 사서추천도서</h2>
+    <p>사서 선생님들이 매달 고른 책을 표지로 한눈에.<br>AI 길잡이가 낱말·비슷한 표기·의미로 찾아 이어 줘요.</p>
+    <div class="kd-stats" id="kdStats"><span>불러오는 중…</span></div>
+    <div class="kd-crew">${['ENFP','ISFJ'].map(t=>`<img src="img/chars/${t}.webp" alt="" onerror="this.remove()">`).join('')}</div>
+  </div>
+  <div class="inner" style="padding-top:18px">
+    <div class="kd-ask">
+      <div class="kd-ask-t">🧸 AI 길잡이에게 물어보기</div>
+      <form class="kd-ask-row" onsubmit="kAsk(event)">
+        <input id="kdAskIn" maxlength="300" placeholder="예) 공룡 좋아하는 7살에게 맞는 책" autocomplete="off">
+        <button type="submit">추천</button>
+      </form>
+      <div class="kd-samples">${KD_SAMPLES.map(s=>`<button onclick="kAskQuick('${s}')">${s}</button>`).join('')}</div>
+      <div class="kd-ai-out" id="kdAi"></div>
+    </div>
+    <form class="kd-search" onsubmit="kSearch(event)">
+      <input id="kdQ" placeholder="제목·주제·내용 검색 (오타·띄어쓰기도 OK)" value="${kEsc(KD.q)}" autocomplete="off">
+      <button type="submit">검색</button>
+    </form>
+    <div class="kd-chips" id="kdAges"></div>
+    <div class="kd-chips" id="kdSubj"></div>
+    <div class="kd-count" id="kdCount"></div>
+    <div id="kdGrid"></div>
+  </div>`;
+  if(KD.ai) kRenderAi();
+  await kLoadFacets();
+  kLoadBooks();
+}
+
+async function kLoadFacets(){
+  try{
+    const r=await fetch(CUR.API_BASE+'/api/kids/facets');
+    if(r.status===503){ document.getElementById('kdStats').innerHTML='<span>도서관에서 책을 받아오는 중이에요 · 잠시 후 새로고침</span>'; return; }
+    KD.facets=await r.json();
+  }catch(e){ return; }
+  const f=KD.facets, ageCount=Object.fromEntries(f.ages);
+  document.getElementById('kdStats').innerHTML=`<span>📚 ${f.total}권</span>`+
+    KD_AGES.filter(a=>ageCount[a]).map(a=>`<span>${a} ${ageCount[a]}</span>`).join('')+
+    (f.months[0]?`<span>최신 ${f.months[0].replace('-','년 ')}월</span>`:'');
+  kRenderChips();
+}
+
+function kRenderChips(){
+  const f=KD.facets; if(!f) return;
+  const ageCount=Object.fromEntries(f.ages);
+  document.getElementById('kdAges').innerHTML=['',...KD_AGES].map(a=>
+    `<button class="${KD.age===a?'on':''}" onclick="kSetAge('${a}')">${a||'전체 연령'}${a&&ageCount[a]?`<i>${ageCount[a]}</i>`:''}</button>`).join('');
+  document.getElementById('kdSubj').innerHTML=['',...f.subjects.slice(0,12).map(s=>s[0])].map(s=>
+    `<button class="${KD.subject===s?'on':''}" onclick="kSetSubject('${kEsc(s)}')">${kEsc(s)||'전체 주제'}</button>`).join('');
+}
+function kSetAge(a){KD.age=a;kRenderChips();kLoadBooks();}
+function kSetSubject(s){KD.subject=s;kRenderChips();kLoadBooks();}
+function kSearch(e){e.preventDefault();KD.q=document.getElementById('kdQ').value.trim();kLoadBooks();}
+
+async function kLoadBooks(){
+  const grid=document.getElementById('kdGrid'); if(!grid) return;
+  grid.innerHTML='<div class="kd-empty">책을 찾는 중…</div>';
+  const p=new URLSearchParams({q:KD.q,age:KD.age,subject:KD.subject,limit:'300'});
+  try{
+    const r=await fetch(CUR.API_BASE+'/api/kids/books?'+p);
+    if(!r.ok){ grid.innerHTML=`<div class="kd-empty">${r.status===503?'국립어린이청소년도서관에서 책을 받아오는 중이에요.<br>1~2분 뒤 다시 열어 주세요.':'불러오지 못했어요.'}</div>`; return; }
+    const d=await r.json(); KD.books=d.books; KD.shown=36; kRemember(d.books);
+  }catch(e){ grid.innerHTML='<div class="kd-empty">불러오지 못했어요.</div>'; return; }
+  kRenderGrid();
+}
+
+function kRenderGrid(){
+  const grid=document.getElementById('kdGrid'); if(!grid) return;
+  const filt=[KD.q&&`“${kEsc(KD.q)}”`,KD.age,KD.subject].filter(Boolean).join(' · ');
+  document.getElementById('kdCount').innerHTML=`${filt?filt+' — ':''}<b>${KD.books.length}권</b>${KD.q?' · 관련도 순':' · 최신 추천 순'}`;
+  if(!KD.books.length){ grid.innerHTML='<div class="kd-empty">맞는 책이 없어요. 다른 말로 찾아보세요.</div>'; return; }
+  grid.innerHTML=`<div class="kd-grid">${KD.books.slice(0,KD.shown).map(b=>`
+    <div class="kd-card" data-id="${kEsc(b.id)}" onclick="kOpen('${kEsc(b.id)}')">
+      ${kCover(b).replace('<div class="kd-cv"',`<div class="kd-cv"`).replace(/<\/div>$/,`${(b.ages||[])[0]?`<span class="kd-age">${kAgeShort(b.ages[0])}</span>`:''}</div>`)}
+      <div class="kd-t">${kEsc(b.title)}</div>
+      <div class="kd-a">${kEsc((b.author||'').split(/[;|]/)[0])}</div>
+      ${KD.q&&b.why?.length?`<div class="kd-why">${b.why.map(w=>`<span>${w}</span>`).join('')}</div>`:''}
+    </div>`).join('')}</div>
+    ${KD.books.length>KD.shown?`<button class="kd-more" onclick="KD.shown+=36;kRenderGrid()">더 보기 (${KD.books.length-KD.shown}권)</button>`:''}`;
+  kHydrateCovers(grid);
+}
+
+/* AI 길잡이 */
+function kAskQuick(s){document.getElementById('kdAskIn').value=s;kAsk();}
+async function kAsk(e){
+  e&&e.preventDefault();
+  const q=document.getElementById('kdAskIn').value.trim(); if(!q||KD.aiLoading) return;
+  KD.aiLoading=true; KD.ai={q,loading:true}; kRenderAi();
+  try{
+    const r=await fetch(CUR.API_BASE+'/api/kids/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+    const d=await r.json();
+    KD.ai=r.ok?{q,...d}:{q,error:d.detail||'답을 받지 못했어요.'};
+    if(r.ok) kRemember(d.books);
+  }catch(err){ KD.ai={q,error:'연결이 끊겼어요. 다시 시도해 주세요.'}; }
+  KD.aiLoading=false; kRenderAi();
+}
+function kRenderAi(){
+  const box=document.getElementById('kdAi'); if(!box||!KD.ai) return;
+  const a=KD.ai;
+  if(a.loading){ box.innerHTML=`<div class="kd-bubble"><img src="img/chars/ENFP.webp" alt=""><div>사서추천도서를 낱말·표기·의미로 찾고, 이어진 책까지 살펴보는 중이에요… 📖</div></div>`; return; }
+  if(a.error){ box.innerHTML=`<div class="kd-bubble"><img src="img/chars/ENFP.webp" alt=""><div>${kEsc(a.error)}</div></div>`; return; }
+  box.innerHTML=`<div class="kd-bubble"><img src="img/chars/ENFP.webp" alt=""><div>${kEsc(a.summary)}</div></div>
+    <div class="kd-picks">${a.books.map(b=>`
+      <div class="kd-pick" data-id="${kEsc(b.id)}" onclick="kOpen('${kEsc(b.id)}')">
+        ${kCover(b)}
+        <div style="min-width:0"><b>${kEsc(b.title)}</b>
+          <div class="kd-a" style="font-size:.7rem;color:#6B7280;margin-bottom:4px">${kEsc((b.author||'').split(/[;|]/)[0])} · ${kEsc((b.ages||[]).join(', '))}</div>
+          <div class="kd-reason">${kEsc(b.reason)}</div>
+          ${b.tip?`<div class="kd-tip">💡 ${kEsc(b.tip)}</div>`:''}
+        </div>
+      </div>`).join('')}</div>
+    <div class="kd-steps">${a.used_claude?`AI Agent · 도구 ${a.agent_steps.length}회 (${[...new Set(a.agent_steps.map(s=>({search_kids_books:'하이브리드 검색',get_related_books:'관계 그래프',list_kids_facets:'분포 보기'})[s.tool]||s.tool))].join(', ')})`:'AI 대신 검색 점수로 골랐어요'}</div>`;
+  kHydrateCovers(box);
+}
+
+/* 상세 + 관계 지도 */
+async function kOpen(id){
+  let m=document.getElementById('kdModal');
+  if(!m){ m=document.createElement('div'); m.id='kdModal'; m.className='kd-modal'; m.onclick=e=>{if(e.target===m)kClose();}; document.body.appendChild(m); }
+  m.innerHTML=`<div class="kd-sheet"><button class="kd-x" onclick="kClose()">✕</button><div class="kd-empty">불러오는 중…</div></div>`;
+  document.body.style.overflow='hidden';
+  let d;
+  try{ const r=await fetch(CUR.API_BASE+'/api/kids/book/'+encodeURIComponent(id)); if(!r.ok) throw 0; d=await r.json(); }
+  catch(e){ m.querySelector('.kd-sheet').innerHTML=`<button class="kd-x" onclick="kClose()">✕</button><div class="kd-empty">책 정보를 불러오지 못했어요.</div>`; return; }
+  const b=d.book, rel=d.related.slice(0,8); kRemember([b,...rel]);
+  const yes=`https://www.yes24.com/Product/Search?query=${encodeURIComponent(b.isbn||b.title)}`;
+  m.querySelector('.kd-sheet').innerHTML=`<button class="kd-x" onclick="kClose()">✕</button>
+    <div class="kd-top" data-id="${kEsc(b.id)}">${kCover(b)}
+      <div style="min-width:0"><h3>${kEsc(b.title)}</h3>
+        <div class="kd-meta">${kEsc(b.author)}<br>${kEsc(b.publisher)} · ${kEsc(b.year)}<br>추천 사서 ${kEsc(b.librarian||'-')} · ${kEsc((b.rec_month||'').replace('-','년 '))}월 추천</div>
+        <div class="kd-tags">${(b.ages||[]).map(a=>`<span>${kEsc(a)}</span>`).join('')}${b.subject?`<span>${kEsc(b.subject)}</span>`:''}${(b.keywords||[]).map(k=>`<span class="kw">#${kEsc(k)}</span>`).join('')}</div>
+      </div></div>
+    <div class="kd-intro">${kEsc(b.intro||'소개글이 없어요.')}</div>
+    <div class="kd-links"><a class="nl" href="${kEsc(b.detail_url)}" target="_blank" rel="noopener">도서관 상세보기</a><a class="y" href="${yes}" target="_blank" rel="noopener">YES24에서 보기</a></div>
+    ${rel.length?`<div class="kd-sec">🕸️ 관계 지도<small>표지를 누르면 그 책이 가운데로 와요</small></div>
+    ${kNet(b,rel)}
+    <div class="kd-rel">${rel.map(r=>`<div data-id="${kEsc(r.id)}" onclick="kOpen('${kEsc(r.id)}')">${kCover(r)}<span style="min-width:0"><b>${kEsc(r.title)}</b><br><em>${kEsc(r.reasons.join(' · '))}</em></span></div>`).join('')}</div>`:''}`;
+  m.querySelector('.kd-sheet').scrollTop=0;
+  kHydrateCovers(m);
+}
+function kNet(center, rel){
+  const n=rel.length, R=37, max=Math.max(...rel.map(r=>r.score),0.01);
+  const pts=rel.map((r,i)=>{const t=-Math.PI/2+i*2*Math.PI/n; return {r,x:50+R*Math.cos(t),y:50+R*Math.sin(t)};});
+  const lines=pts.map(p=>{const w=1+3*p.r.score/max; const same=(p.r.reasons[0]||'').startsWith('같은 작가');
+    return `<line x1="50" y1="50" x2="${p.x}" y2="${p.y}" stroke="${same?'#F472B6':'#FDBA74'}" stroke-width="${w/3}" stroke-linecap="round" opacity=".85"/>`;}).join('');
+  const label=s=>s.replace(/^(같은 주제|공통 키워드|같은 작가): /,'').replace('내용이 비슷함','비슷한 내용');
+  return `<div class="kd-net"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
+    ${pts.map(p=>`<span class="kd-elabel" style="left:${50+(p.x-50)*.55}%;top:${50+(p.y-50)*.55}%">${kEsc(label(p.r.reasons[0]||''))}</span>`).join('')}
+    <div class="kd-node center" style="left:50%;top:50%" data-id="${kEsc(center.id)}">${kCover(center)}</div>
+    ${pts.map(p=>`<div class="kd-node" style="left:${p.x}%;top:${p.y}%" data-id="${kEsc(p.r.id)}" onclick="kOpen('${kEsc(p.r.id)}')" title="${kEsc(p.r.title)}">${kCover(p.r)}<div class="kd-nt">${kEsc(p.r.title)}</div></div>`).join('')}
+  </div>`;
+}
+function kClose(){const m=document.getElementById('kdModal'); if(m) m.remove(); document.body.style.overflow='';}
 
 /* ══════════════════════════════════════════
    PAGE: BOOK DETAIL

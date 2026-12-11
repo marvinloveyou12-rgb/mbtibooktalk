@@ -1,0 +1,191 @@
+"""국립어린이청소년도서관 사서추천도서 수집기.
+
+https://nlcy.go.kr/NLCY/contents/C10600000000.do 목록을 연령 탭(schBdcode)·연도(schOpt2)별로
+읽어 한 권당 하나의 레코드로 합친다. 공개 Open API가 없어서 화면 HTML을 읽는다.
+
+- 요청 사이에 쉬어 가며(기본 0.6초) 최근 몇 년치만 읽는다 (KIDS_YEARS, 기본 3)
+- 결과는 JSON 파일로 저장하고 하루에 한 번 새로 고친다 (KIDS_REFRESH_HOURS, 기본 24)
+- 페이지 구조가 바뀌어 한 권도 못 읽으면 이전 저장본을 그대로 쓴다
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Callable, Optional
+
+import httpx
+from bs4 import BeautifulSoup
+
+BASE = "https://nlcy.go.kr"
+LIST_URL = BASE + "/NLCY/contents/C10600000000.do"
+UA = "Mozilla/5.0 (compatible; MBTIBookTalk/1.0; +https://huggingface.co/spaces/dongle0516/mbtibooktalk)"
+CACHE_PATH = Path(os.getenv("KIDS_CACHE_PATH", "/tmp/kids_cache.json"))
+
+# 탭 이름을 못 읽을 때 쓰는 기본값 (페이지의 탭 순서)
+DEFAULT_AGES = {
+    "_nlcy_normal0801": "유아",
+    "_nlcy_normal0802": "초등 저학년",
+    "_nlcy_normal0803": "초등 고학년",
+    "_nlcy_normal0804": "청소년",
+    "_nlcy_normal0805": "기타",
+}
+
+_REC_MONTH = re.compile(r"(\d{4})\s*년\s*(\d{1,2})\s*월\s*추천")
+_DETAIL = re.compile(r"fnDetailSearch\(\s*'(\d+)'\s*,\s*'([^']*)'\s*,\s*'(.*?)'\s*,\s*'([0-9Xx]*)'")
+_TAB = re.compile(r"fn_goCategoryList\('(_nlcy_normal\d+)'\)[^>]*>\s*(?:<[^>]+>\s*)*([^<]{1,20})<")
+
+
+def _clean(text: str) -> str:
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def parse_age_tabs(html: str) -> dict[str, str]:
+    """연령 탭 코드 → 이름. 못 읽으면 기본값."""
+    found = {code: _clean(name) for code, name in _TAB.findall(html) if _clean(name)}
+    return found or dict(DEFAULT_AGES)
+
+
+def parse_list(html: str) -> list[dict]:
+    """목록 HTML → 책 레코드 목록."""
+    soup = BeautifulSoup(html, "html.parser")
+    books = []
+    for li in soup.find_all("li"):
+        head = li.find("div", class_="cate_head", recursive=False)
+        tit = li.find("p", class_="tit")
+        if not head or not tit:
+            continue
+        rec = {"title": _clean(tit.get_text())}
+        img = head.find("img")
+        rec["cover_path"] = (img.get("src") or "").strip() if img else ""
+        m = _REC_MONTH.search(head.get_text(" "))
+        rec["rec_month"] = f"{m.group(1)}-{int(m.group(2)):02d}" if m else ""
+
+        fields = {}
+        for row in li.find_all("li"):
+            b, span = row.find("b"), row.find("span")
+            if b and span:
+                fields[_clean(b.get_text())] = _clean(span.get_text(" "))
+        rec["subject"] = fields.get("주제구분", "")
+        rec["librarian"] = fields.get("추천사서", "")
+        rec["intro"] = fields.get("책소개", "")
+        info = [p.strip() for p in fields.get("도서정보", "").split("|")]
+        rec["author"] = info[0] if len(info) > 0 else ""
+        rec["publisher"] = info[1] if len(info) > 1 else ""
+        rec["year"] = info[2] if len(info) > 2 else ""
+
+        btn = li.find("button", class_="btn_view")
+        d = _DETAIL.search(btn.get("onclick", "")) if btn else None
+        rec["id"] = d.group(1) if d else ""
+        rec["view_type"] = d.group(2) if d else ""
+        rec["isbn"] = d.group(4) if d else ""
+        if not rec["id"]:
+            rec["id"] = "t:" + re.sub(r"\W+", "", rec["title"])[:40]
+        if rec["title"]:
+            books.append(rec)
+    return books
+
+
+def merge(books_by_age: list[tuple[str, list[dict]]]) -> list[dict]:
+    """여러 연령 탭에서 읽은 책을 id 기준으로 합친다 (연령은 모아서)."""
+    out: dict[str, dict] = {}
+    for age, books in books_by_age:
+        for b in books:
+            cur = out.get(b["id"])
+            if cur is None:
+                cur = {**b, "ages": []}
+                out[b["id"]] = cur
+            if age and age not in cur["ages"]:
+                cur["ages"].append(age)
+    return sorted(out.values(), key=lambda b: (b.get("rec_month", ""), b["id"]), reverse=True)
+
+
+def scrape(years: Optional[int] = None, *, get: Optional[Callable[[dict], str]] = None,
+           delay: Optional[float] = None, view_count: int = 50, max_pages: int = 20) -> dict:
+    """사이트를 읽어 {"books": [...], "ages": {...}, "fetched_at": ...} 를 돌려준다."""
+    years = years or int(os.getenv("KIDS_YEARS", "3"))
+    delay = float(os.getenv("KIDS_DELAY", "0.6")) if delay is None else delay
+    client = None
+    if get is None:
+        client = httpx.Client(headers={"User-Agent": UA}, timeout=25, follow_redirects=True)
+
+        def get(params: dict) -> str:
+            return client.get(LIST_URL, params=params).text
+
+    requests = 0
+    try:
+        first = get({})
+        requests += 1
+        ages = parse_age_tabs(first)
+        this_year = datetime.now().year
+        collected: list[tuple[str, list[dict]]] = []
+        for code, age in ages.items():
+            for y in range(this_year, this_year - years, -1):
+                seen_ids: set[str] = set()
+                for page in range(1, max_pages + 1):
+                    params = {"schBdcode": code, "schOpt2": f"{y}-", "ext2": "1", "schOpt3": "search",
+                              "schM": "list", "page": page, "viewCount": view_count}
+                    if delay:
+                        time.sleep(delay)
+                    books = parse_list(get(params))
+                    requests += 1
+                    new = [b for b in books if b["id"] not in seen_ids]
+                    if not new:
+                        break
+                    seen_ids.update(b["id"] for b in new)
+                    collected.append((age, new))
+        books = merge(collected)
+        return {"books": books, "ages": ages, "fetched_at": datetime.now().isoformat(timespec="seconds"),
+                "years": years, "requests": requests}
+    finally:
+        if client:
+            client.close()
+
+
+def load_cache() -> Optional[dict]:
+    try:
+        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def save_cache(data: dict) -> None:
+    tmp = CACHE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(CACHE_PATH)
+
+
+def cache_age_hours(data: Optional[dict]) -> float:
+    try:
+        return (datetime.now() - datetime.fromisoformat(data["fetched_at"])).total_seconds() / 3600
+    except Exception:
+        return float("inf")
+
+
+def refresh_if_stale(force: bool = False) -> Optional[dict]:
+    """저장본이 오래됐으면 새로 읽는다. 실패하면 저장본을 그대로 돌려준다."""
+    cached = load_cache()
+    max_age = float(os.getenv("KIDS_REFRESH_HOURS", "24"))
+    if cached and not force and cache_age_hours(cached) < max_age:
+        return cached
+    t0 = time.monotonic()
+    try:
+        data = scrape()
+    except Exception as e:
+        print(f"[kids] 수집 실패 → 저장본 사용: {e!r}", flush=True)
+        return cached
+    secs = time.monotonic() - t0
+    if not data["books"]:
+        print(f"[kids] 수집 결과 0권 (페이지 구조 변경 의심) → 저장본 사용 ({secs:.0f}s, 요청 {data['requests']}회)",
+              flush=True)
+        return cached
+    save_cache(data)
+    with_cover = sum(1 for b in data["books"] if b.get("cover_path"))
+    with_isbn = sum(1 for b in data["books"] if b.get("isbn"))
+    print(f"[kids] 수집 완료: {len(data['books'])}권 (표지 {with_cover}, ISBN {with_isbn}) "
+          f"연령 {list(data['ages'].values())} {data['years']}년치 {secs:.0f}s 요청 {data['requests']}회", flush=True)
+    return data
