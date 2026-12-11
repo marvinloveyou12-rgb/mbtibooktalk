@@ -18,6 +18,7 @@ from . import agent_core as core
 from . import kids_agent
 from . import kids_index as kx
 from . import kids_scraper as ks
+from . import search_stats as stats
 
 router = APIRouter(prefix="/api/kids")
 _status = {"state": "starting", "fetched_at": "", "error": ""}
@@ -100,6 +101,7 @@ async def books(q: str = "", age: str = "", subject: str = "", month: str = "",
                 limit: int = Query(60, ge=1, le=3000)):
     _need_ready()
     rows = kx.search(q[:100], age=age[:20], subject=subject[:20], month=month[:7], limit=limit)
+    stats.record("kids_search", q, age=age, subject=subject, results=len(rows))
     out = []
     for r in rows:                  # 목록에는 소개글을 빼서 가볍게 (상세에서 보여 준다)
         b = _public(r, {"score": r["score"], "why": r["why"]})
@@ -115,6 +117,8 @@ async def book(book_id: str):
     if not b:
         raise HTTPException(status_code=404, detail="없는 책")
     rel = kx.related(book_id, limit=8)
+    stats.record("view_kids", title=b.get("title", ""), author=b.get("author", ""),
+                 age=(b.get("ages") or [""])[0], subject=b.get("subject", ""))
     return {"book": _public(b), "related": [_public(r, {"score": r["score"], "reasons": r["reasons"]}) for r in rel]}
 
 
@@ -144,6 +148,7 @@ async def ask(req: AskRequest):
         core.log_run("kids", "off→search", 0.0)
     if out is None:
         out = kids_agent.fallback(q)
+    stats.record("kids_ask", q, results=len(out["books"]))
     return {
         "summary": out["summary"],
         "books": [_public(b, {"reason": b.get("reason", ""), "tip": b.get("tip", "")}) for b in out["books"]],
