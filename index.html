@@ -877,6 +877,86 @@ img{max-width:100%}
 .tq-adult .tq-ab{background:#E7E0D5;height:4px}.tq-adult .tq-ab i{background:#52796F}
 .tq-adult .tq-main{background:#2F3E46;color:#FAF7F2;border-radius:4px}
 .tq-adult .tq-sub button{background:transparent;border:1px solid #CAD2C5;border-radius:4px;color:#52796F;font-weight:500}
+/* ══════════════════════════════════════════
+   넓은 화면(태블릿·PC): 가운데 좁은 기둥 대신 화면을 넓게 쓰고, 책 표지·정보를 크게
+   (모바일 배치는 그대로)
+   ══════════════════════════════════════════ */
+@media(min-width:768px){
+  .inner{max-width:760px;padding:28px 28px 56px}
+  .book-grid{grid-template-columns:repeat(3,1fr);gap:18px}
+  .kd-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px 16px}
+  .kd-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tq-wrap{max-width:600px}
+  .tq-startcard{max-width:600px;margin-left:auto;margin-right:auto}
+  .result-card{max-width:600px;margin-left:auto;margin-right:auto}
+  .group-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  .sel-preview{max-width:600px;margin-left:auto;margin-right:auto}
+  .go-btn{max-width:420px;margin-left:auto;margin-right:auto}
+  /* 머리 띠 글자를 본문 폭에 맞춘다 */
+  .kd-hero,.lib-hero-pad{padding-left:max(28px,calc((100vw - 760px)/2 + 28px))!important;padding-right:max(28px,calc((100vw - 760px)/2 + 28px))!important}
+  /* 어린이 도서 상세: 아래에서 올라오는 시트 → 가운데 창 */
+  .kd-modal{align-items:center;padding:24px}
+  .kd-sheet{max-width:720px;border-radius:22px;max-height:88vh;padding:26px 28px 30px}
+  .kd-top .kd-cv{width:140px}
+  .detail-hero{padding-left:max(28px,calc((100vw - 760px)/2 + 28px));padding-right:max(28px,calc((100vw - 760px)/2 + 28px));gap:24px}
+  .detail-cover-wrap{width:150px;height:218px}
+  .kd-top h3{font-size:1.3rem}
+  .kd-meta{font-size:.86rem}
+}
+@media(min-width:1024px){
+  .inner{max-width:1160px;padding:32px 40px 64px}
+  .kd-hero,.lib-hero-pad{padding-left:max(40px,calc((100vw - 1160px)/2 + 40px))!important;padding-right:max(40px,calc((100vw - 1160px)/2 + 40px))!important}
+
+  /* 랜딩: 왼쪽 로고·캐릭터, 오른쪽 버튼 */
+  .landing-wrap{max-width:1080px;display:grid;grid-template-columns:1fr 440px;grid-template-rows:auto auto auto 1fr;
+    column-gap:64px;align-items:center;justify-items:center;padding:64px 40px 48px;min-height:calc(100vh - 64px);align-content:center}
+  .landing-wrap>.logo-area{grid-column:1;grid-row:1}
+  .landing-wrap>.subtitle-banner{grid-column:1;grid-row:2}
+  .landing-wrap>.land-crew{grid-column:1;grid-row:3}
+  .landing-wrap>.land-crew-cap{grid-column:1;grid-row:4;align-self:start}
+  .landing-wrap>.btn-bubble{grid-column:2;grid-row:1/span 4}
+  .landing-wrap>.btn-bubble::after,.landing-wrap>.btn-bubble::before{display:none}
+  .landing-wrap .deco-shape{display:none}
+  .logo-mbti{font-size:4.6rem}.logo-book,.logo-talk{font-size:4.2rem}
+  .subtitle-banner{font-size:1.1rem}
+
+  /* 유형 방: 안내·AI 상자를 나란히, 책은 넓게 */
+  .cur-top{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start;margin-bottom:8px}
+  .cur-top .cur-ai{margin-bottom:14px}
+  .book-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+  .room-hero{padding-top:28px;padding-bottom:28px}
+
+  /* 책 상세: 큰 표지 + 두 칸 (왼쪽 추천 이유·바로가기는 따라 내려온다) */
+  .detail-hero{padding:40px max(40px,calc((100vw - 1160px)/2 + 40px)) 34px;gap:34px;align-items:center}
+  .detail-cover-wrap{width:200px;height:290px;border-radius:14px;font-size:4.5rem}
+  .detail-title{font-size:1.9rem;margin-bottom:10px}
+  .detail-author{font-size:1.02rem}.detail-pub{font-size:.92rem}
+  .dt-cols{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0 32px;align-items:start}
+  .dt-side{position:sticky;top:88px}
+  .dt-cols>.back-btn{grid-column:1/-1}
+  .desc-text{font-size:.98rem;line-height:1.85}
+
+  /* 어린이 도서 */
+  .kd-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 20px}
+  .kd-card .kd-t{font-size:.86rem}.kd-card .kd-a{font-size:.75rem}
+  .kd-picks{grid-template-columns:repeat(3,1fr)}
+  .kd-pick .kd-cv{width:76px}
+  .kd-sheet{max-width:1040px}
+  .kd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:start}
+  .kd-col-graph .kd-sec:first-child{margin-top:0}
+  .kd-top .kd-cv{width:160px}
+  .kd-net{max-width:440px}
+  .kd-node .kd-nt{font-size:.62rem}
+  .kd-elabel{font-size:.62rem}
+  .kd-rel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+  /* 검사 */
+  .tq-wrap{max-width:640px}
+  .tq-child .tq-q{font-size:2rem}.tq-teen .tq-q{font-size:1.5rem}.tq-adult .tq-q{font-size:1.7rem}
+}
+@media(min-width:1440px){
+  .book-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
 </style>
 </head>
 <body>
@@ -1230,7 +1310,7 @@ const LIB = {
 
 function renderLibrarian() {
   document.getElementById('pg-librarian').innerHTML=`
-  <div style="background:linear-gradient(135deg,#0F766E,#0D9488);padding:28px 24px 24px;color:#fff;border-radius:0 0 24px 24px">
+  <div class="lib-hero-pad" style="background:linear-gradient(135deg,#0F766E,#0D9488);padding:28px 24px 24px;color:#fff;border-radius:0 0 24px 24px">
     <div style="font-size:2.2rem;margin-bottom:8px">📖</div>
     <div style="font-family:'Black Han Sans',sans-serif;font-size:1.6rem;margin-bottom:6px">사서에게 물어보세요</div>
     <div style="font-size:.87rem;opacity:.9;line-height:1.55">국립중앙도서관 Q&A DB + 정보나루 DB<br>자연어로 무엇이든 물어보세요</div>
@@ -1924,7 +2004,7 @@ function renderSelect() {
       <div class="sel-badge" id="selBadge"></div>
       <div class="sel-info"><h3 id="selName">유형을 선택해 주세요</h3><p id="selDesc">아래 카드를 클릭하세요</p></div>
     </div>
-    ${GROUPS.map(g=>`
+    <div class="group-wrap">${GROUPS.map(g=>`
     <div class="group-section">
       <div class="group-badge" style="background:${GROUP_INFO[g.key].color}20;color:${GROUP_INFO[g.key].color}">
         ${g.emoji} ${g.label} 그룹
@@ -1938,7 +2018,7 @@ function renderSelect() {
           <div class="type-char"><img src="img/chars/${t}.webp" alt="${t} ${d.name} 캐릭터" loading="lazy" decoding="async" onerror="charFallback(this,'${t}')"></div>
         </div>`;}).join('')}
       </div>
-    </div>`).join('')}
+    </div>`).join('')}</div>
     <button class="go-btn" id="goBtn" onclick="goToRoom()">📚 이 유형 방으로 들어가기</button>
   </div>`;
 }
@@ -2011,7 +2091,7 @@ function renderRoom() {
   <div class="inner">
     <!-- curated tab -->
     <div id="tab-curated" style="display:${state.tab==='curated'?'block':'none'}">
-      <div style="margin-bottom:14px">
+      <div class="cur-top"><div class="cur-info" style="margin-bottom:14px">
         <div style="font-size:.79rem;color:#555;line-height:1.75;background:#F8F9FF;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm);margin-bottom:10px;border-left:4px solid #7986CB">
           <strong style="font-size:.82rem;color:#3949AB">📖 큐레이션 도서 선정 방법론</strong><br>
           MBTI 16유형별 <strong>핵심 인지 기능(Cognitive Functions) 이론</strong>을 바탕으로, 각 유형의 지배적 사고·감정·인식 방식과 도서의 핵심 메시지를 매칭하여 선정했습니다.<br>
@@ -2023,13 +2103,13 @@ function renderRoom() {
           <strong style="color:${d.color}">📌 ${state.type} 선정 기준</strong><br>${d.selectReason}
         </div>
       </div>
-      <div style="background:var(--white);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm);margin-bottom:16px;border-left:4px solid ${d.color}">
+      <div class="cur-ai" style="background:var(--white);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm);margin-bottom:16px;border-left:4px solid ${d.color}">
         <div style="font-weight:700;font-size:.92rem;margin-bottom:6px">🤖 나에게 맞는 책 찾기 <span style="font-size:.72rem;font-weight:500;color:var(--gray)">AI 맞춤 추천</span></div>
         <div style="font-size:.76rem;color:var(--gray);margin-bottom:8px;line-height:1.5">지금 상황이나 원하는 책을 적으면, AI가 ${state.type} 인지 기능·커뮤니티 추천·대출 통계를 살펴 골라 드려요.</div>
         <textarea class="form-ta" id="aiRecInput" maxlength="300" style="min-height:58px" placeholder="예: 요즘 번아웃인데 가볍게 읽을 책 / 출퇴근길에 읽을 짧은 소설"></textarea>
         <button class="form-sub" id="aiRecBtn" style="background:${d.color}" onclick="askAiRec()">✨ AI 맞춤 추천 받기</button>
         <div id="aiRecResult"></div>
-      </div>
+      </div></div>
       <div class="book-grid" id="curatedGrid"></div>
     </div>
 
@@ -2614,6 +2694,7 @@ async function kOpen(id){
   const b=d.book, rel=d.related.slice(0,8); kRemember([b,...rel]);
   const yes=`https://www.yes24.com/Product/Search?query=${encodeURIComponent(b.isbn||b.title)}`;
   m.querySelector('.kd-sheet').innerHTML=`<button class="kd-x" onclick="kClose()">✕</button>
+    <div class="kd-cols"><div class="kd-col-info">
     <div class="kd-top" data-id="${kEsc(b.id)}">${kCover(b)}
       <div style="min-width:0"><h3>${kEsc(b.title)}</h3>
         <div class="kd-meta">${kEsc(b.author)}<br>${kEsc(b.publisher)} · ${kEsc(b.year)}<br>추천 사서 ${kEsc(b.librarian||'-')} · ${kEsc((b.rec_month||'').replace('-','년 '))}월 추천</div>
@@ -2621,9 +2702,11 @@ async function kOpen(id){
       </div></div>
     <div class="kd-intro">${kEsc(b.intro||'소개글이 없어요.')}</div>
     <div class="kd-links"><a class="nl" href="${kEsc(b.detail_url)}" target="_blank" rel="noopener">도서관 상세보기</a><a class="y" href="${yes}" target="_blank" rel="noopener">YES24에서 보기</a></div>
+    </div><div class="kd-col-graph">
     ${rel.length?`<div class="kd-sec">🕸️ 관계 지도<small>표지를 누르면 그 책이 가운데로 와요</small></div>
     ${kNet(b,rel)}
-    <div class="kd-rel">${rel.map(r=>`<div data-id="${kEsc(r.id)}" onclick="kOpen('${kEsc(r.id)}')">${kCover(r)}<span style="min-width:0"><b>${kEsc(r.title)}</b><br><em>${kEsc(r.reasons.join(' · '))}</em></span></div>`).join('')}</div>`:''}`;
+    <div class="kd-rel">${rel.map(r=>`<div data-id="${kEsc(r.id)}" onclick="kOpen('${kEsc(r.id)}')">${kCover(r)}<span style="min-width:0"><b>${kEsc(r.title)}</b><br><em>${kEsc(r.reasons.join(' · '))}</em></span></div>`).join('')}</div>`:''}
+    </div></div>`;
   m.querySelector('.kd-sheet').scrollTop=0;
   kHydrateCovers(m);
 }
@@ -2676,7 +2759,7 @@ function renderDetail() {
       </button>
     </div>
   </div>
-  <div class="inner">
+  <div class="inner dt-cols"><div class="dt-side">
     ${b.reason?`<div class="reason-talk">
       ${MBTI_DATA[fromType]?`<img class="reason-av" src="img/chars/${fromType}.webp" alt="${fromType} 캐릭터" style="border-color:${d.color}" onerror="this.style.display='none'">`:''}
       <div class="reason-box"><div class="reason-label">💡 ${MBTI_DATA[fromType]?`${fromType} ${d.name}에게 추천하는 이유`:'이 유형에 추천하는 이유'}</div><div class="reason-text">${b.reason}</div></div>
@@ -2688,6 +2771,7 @@ function renderDetail() {
         <a href="${googleUrl(b.title,b.author)}" target="_blank" class="lib-link ll-google"><span class="ll-icon">📖</span>구글 북스</a>
       </div>
     </div>
+    </div><div class="dt-main">
     <div class="sec-card" id="descCard">
       <div class="sec-title">📋 책 소개</div>
       <div class="desc-text" id="descText">${_e(b.desc)||'불러오는 중…'}</div>
@@ -2700,6 +2784,7 @@ function renderDetail() {
         <button class="rev-sub" id="revSubBtn" onclick="submitRevBtn('${bk}')">후기 남기기</button>
       </div>
       <div id="revList"><div class="loader"><span></span><span></span><span></span></div></div>
+    </div>
     </div>
     <button class="back-btn" onclick="goBack()">← ${MBTI_DATA[fromType]?`<img class="back-av" src="img/chars/${fromType}.webp" alt="" onerror="this.style.display='none'">`:''}${b.fromType||state.type} 방으로 돌아가기</button>
   </div>`;
