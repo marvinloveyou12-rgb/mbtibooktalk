@@ -59,7 +59,8 @@ def _worker() -> None:
             _status.update(state="error", error=type(e).__name__)
             print(f"[kids] 준비 실패: {e!r}", flush=True)
         first = False
-        time.sleep(every)
+        # 아직 책이 없으면 하루를 기다리지 않고 30분 뒤 다시
+        time.sleep(every if kx.state().get("ready") else float(os.getenv("KIDS_RETRY_MIN", "30")) * 60)
 
 
 def start() -> None:

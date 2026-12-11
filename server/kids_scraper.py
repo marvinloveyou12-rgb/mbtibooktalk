@@ -109,41 +109,57 @@ def scrape(years: Optional[int] = None, *, get: Optional[Callable[[dict], str]] 
     """사이트를 읽어 {"books": [...], "ages": {...}, "fetched_at": ...} 를 돌려준다."""
     years = years or int(os.getenv("KIDS_YEARS", "3"))
     delay = float(os.getenv("KIDS_DELAY", "0.6")) if delay is None else delay
-    client = None
     if get is None:
-        client = httpx.Client(headers={"User-Agent": UA}, timeout=25, follow_redirects=True)
-
-        def get(params: dict) -> str:
-            return client.get(LIST_URL, params=params).text
-
-    requests = 0
+        get = _fetch
+    requests = failures = 0
     try:
         first = get({})
         requests += 1
-        ages = parse_age_tabs(first)
-        this_year = datetime.now().year
-        collected: list[tuple[str, list[dict]]] = []
-        for code, age in ages.items():
-            for y in range(this_year, this_year - years, -1):
-                seen_ids: set[str] = set()
-                for page in range(1, max_pages + 1):
-                    params = {"schBdcode": code, "schOpt2": f"{y}-", "ext2": "1", "schOpt3": "search",
-                              "schM": "list", "page": page, "viewCount": view_count}
-                    if delay:
-                        time.sleep(delay)
+    except Exception as e:          # 탭 목록을 못 읽어도 알려진 연령 코드로 계속
+        failures += 1
+        first = ""
+        print(f"[kids] 첫 페이지 읽기 실패 → 기본 연령 탭 사용: {e!r}", flush=True)
+    ages = parse_age_tabs(first)
+    this_year = datetime.now().year
+    collected: list[tuple[str, list[dict]]] = []
+    for code, age in ages.items():
+        for y in range(this_year, this_year - years, -1):
+            seen_ids: set[str] = set()
+            for page in range(1, max_pages + 1):
+                params = {"schBdcode": code, "schOpt2": f"{y}-", "ext2": "1", "schOpt3": "search",
+                          "schM": "list", "page": page, "viewCount": view_count}
+                if delay:
+                    time.sleep(delay)
+                try:
                     books = parse_list(get(params))
-                    requests += 1
-                    new = [b for b in books if b["id"] not in seen_ids]
-                    if not new:
-                        break
-                    seen_ids.update(b["id"] for b in new)
-                    collected.append((age, new))
-        books = merge(collected)
-        return {"books": books, "ages": ages, "fetched_at": datetime.now().isoformat(timespec="seconds"),
-                "years": years, "requests": requests}
-    finally:
-        if client:
-            client.close()
+                except Exception as e:
+                    failures += 1
+                    print(f"[kids] {age} {y}년 {page}쪽 읽기 실패: {e!r}", flush=True)
+                    break
+                requests += 1
+                new = [b for b in books if b["id"] not in seen_ids]
+                if not new:
+                    break
+                seen_ids.update(b["id"] for b in new)
+                collected.append((age, new))
+    books = merge(collected)
+    return {"books": books, "ages": ages, "fetched_at": datetime.now().isoformat(timespec="seconds"),
+            "years": years, "requests": requests, "failures": failures}
+
+
+def _fetch(params: dict, tries: int = 3) -> str:
+    """요청마다 새 연결 (도서관 서버가 재사용 연결을 끊는다). 끊기면 쉬었다가 다시."""
+    for i in range(tries):
+        try:
+            r = httpx.get(LIST_URL, params=params, timeout=30, follow_redirects=True,
+                          headers={"User-Agent": UA, "Connection": "close"})
+            r.raise_for_status()
+            return r.text
+        except (httpx.TransportError, httpx.HTTPStatusError):
+            if i == tries - 1:
+                raise
+            time.sleep(2 * (i + 1))
+    return ""
 
 
 def load_cache() -> Optional[dict]:
@@ -187,5 +203,5 @@ def refresh_if_stale(force: bool = False) -> Optional[dict]:
     with_cover = sum(1 for b in data["books"] if b.get("cover_path"))
     with_isbn = sum(1 for b in data["books"] if b.get("isbn"))
     print(f"[kids] 수집 완료: {len(data['books'])}권 (표지 {with_cover}, ISBN {with_isbn}) "
-          f"연령 {list(data['ages'].values())} {data['years']}년치 {secs:.0f}s 요청 {data['requests']}회", flush=True)
+          f"연령 {list(data['ages'].values())} {data['years']}년치 {secs:.0f}s 요청 {data['requests']}회 실패 {data.get('failures', 0)}회", flush=True)
     return data

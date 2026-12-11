@@ -72,6 +72,18 @@ def test_scrape_walks_ages_years_pages_and_merges_ages():
     assert {c.get("schBdcode") for c in calls[1:]} == {"_nlcy_normal0801", "_nlcy_normal0802"}
 
 
+def test_scrape_skips_failed_pages_and_bad_first_page():
+    def get(params):
+        if not params or params["schBdcode"].endswith("0802"):
+            raise ConnectionError("끊김")
+        return HTML if params["page"] == 1 else ""
+
+    out = ks.scrape(1, get=get, delay=0)
+    assert len(out["books"]) == 2                       # 기본 연령 탭으로 계속 읽었다
+    assert out["failures"] == 2                         # 첫 페이지 + 초등 저학년 탭
+    assert out["books"][0]["ages"] == ["유아", "초등 고학년", "청소년", "기타"]
+
+
 def test_refresh_keeps_cache_when_site_returns_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(ks, "CACHE_PATH", tmp_path / "c.json")
     ks.save_cache({"books": [BOOKS[0]], "fetched_at": "2000-01-01T00:00:00"})
