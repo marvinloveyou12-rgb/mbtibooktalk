@@ -412,7 +412,13 @@ img{max-width:100%}
   cursor:pointer;box-shadow:var(--shadow-sm);border:3px solid transparent;transition:all .2s;
 }
 .age-card:hover{border-color:var(--green)}.age-card.active{border-color:var(--green);background:#F0FFF0}
-.age-icon{font-size:2.2rem;margin-bottom:7px}.age-lbl{font-weight:700;font-size:.93rem;margin-bottom:3px}.age-sub{font-size:.76rem;color:var(--gray)}
+.age-icon{font-size:2.2rem;margin-bottom:7px;line-height:1}
+.age-icon img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.1);transition:transform .2s}
+.age-card.active .age-icon img{transform:scale(1.08);border-color:var(--green)}
+.hero-av{width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:center 15%;border:4px solid rgba(255,255,255,.85);box-shadow:0 8px 22px rgba(0,0,0,.16);display:block;margin:0 auto;animation:avatarPop .45s ease-out}
+.test-crew{display:flex;justify-content:center;margin-bottom:14px}
+.test-crew img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid;background:#fff;margin:0 -5px;box-shadow:0 4px 10px rgba(0,0,0,.1);animation:landBob 2.6s ease-in-out infinite;animation-delay:var(--d)}
+@media(prefers-reduced-motion:reduce){.test-crew img{animation:none}}.age-lbl{font-weight:700;font-size:.93rem;margin-bottom:3px}.age-sub{font-size:.76rem;color:var(--gray)}
 .test-link-card{background:var(--white);border-radius:var(--radius-lg);padding:26px 22px;box-shadow:var(--shadow-sm);margin-bottom:18px;text-align:center}
 .test-ext-btn{
   display:inline-flex;align-items:center;gap:10px;padding:15px 32px;
@@ -1762,7 +1768,7 @@ function renderLanding() {
 function renderTest() {
   document.getElementById('pg-test').innerHTML=`
   <div class="hero-band" style="background:linear-gradient(135deg,#8DC487,#4BBFB0)">
-    <div class="hero-icon">🧠</div>
+    <div class="hero-icon"><img class="hero-av" src="img/chars/test-hero.webp" alt="돋보기를 든 캐릭터" onerror="this.replaceWith(document.createTextNode('🧠'))"></div>
     <div class="hero-title">나의 MBTI 찾기</div>
     <div class="hero-sub">간단한 검사로 나의 성격 유형을 알아보고<br>같은 MBTI 친구들과 책을 나눠요!</div>
   </div>
@@ -1770,17 +1776,17 @@ function renderTest() {
     <div style="font-family:'Black Han Sans',sans-serif;font-size:1.05rem;margin-bottom:12px">📌 나는 어디에 해당하나요?</div>
     <div class="age-grid">
       <div class="age-card active" id="age-child" onclick="pickAge('child',this)">
-        <div class="age-icon">🧒</div><div class="age-lbl">어린이</div><div class="age-sub">초등학생</div>
+        <div class="age-icon"><img src="img/chars/age-child.webp" alt="" onerror="this.replaceWith(document.createTextNode('🧒'))"></div><div class="age-lbl">어린이</div><div class="age-sub">초등학생</div>
       </div>
       <div class="age-card" id="age-teen" onclick="pickAge('teen',this)">
-        <div class="age-icon">🧑‍🎓</div><div class="age-lbl">청소년</div><div class="age-sub">중·고등학생</div>
+        <div class="age-icon"><img src="img/chars/age-teen.webp" alt="" onerror="this.replaceWith(document.createTextNode('🧑‍🎓'))"></div><div class="age-lbl">청소년</div><div class="age-sub">중·고등학생</div>
       </div>
       <div class="age-card" id="age-adult" onclick="pickAge('adult',this)">
-        <div class="age-icon">🧑</div><div class="age-lbl">성인</div><div class="age-sub">대학생·성인</div>
+        <div class="age-icon"><img src="img/chars/age-adult.webp" alt="" onerror="this.replaceWith(document.createTextNode('🧑'))"></div><div class="age-lbl">성인</div><div class="age-sub">대학생·성인</div>
       </div>
     </div>
     <div class="test-link-card">
-      <div style="font-size:2.8rem;margin-bottom:12px">🔍</div>
+      <div class="test-crew">${['INTJ','INFP','ESTJ','ESFP'].map((t,i)=>`<img src="img/chars/${t}.webp" alt="" style="--d:${i*0.25}s;border-color:${MBTI_DATA[t].color}" onerror="this.style.display='none'">`).join('')}</div>
       <div style="font-weight:700;font-size:1.05rem;margin-bottom:8px">MBTI 검사 시작하기</div>
       <div style="font-size:.87rem;color:#666;line-height:1.6;margin-bottom:18px" id="testDesc">
         AI 기반 MBTI 검사로 나의 성격 유형을 알아보세요.<br>검사 후 결과를 가지고 돌아오면 맞춤 도서를 추천해드려요!
