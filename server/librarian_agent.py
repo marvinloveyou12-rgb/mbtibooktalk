@@ -124,6 +124,7 @@ class LibrarianAgent:
         self.sources: list[dict] = []          # 출처 번호 = 인덱스 + 1
         self._source_keys: dict[str, int] = {}
         self.steps: list[dict] = []
+        self.usage: dict = core.new_usage()
         self.loan_count = 0
         self.best_tier = "low"
         self.top_score = 0.0
@@ -189,7 +190,7 @@ class LibrarianAgent:
         return await core.run_tool_loop(
             self.client, model=self.model, effort=self.effort, system=self.system,
             tools=TOOLS, user_content=query, execute=self._execute,
-            max_turns=self.max_turns, steps=self.steps,
+            max_turns=self.max_turns, steps=self.steps, usage=self.usage,
         )
 
     async def run(self, query: str, timeout: float = TIMEOUT_SEC) -> dict:

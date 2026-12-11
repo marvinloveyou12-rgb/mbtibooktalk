@@ -183,6 +183,7 @@ class RecommendAgent:
         skill = skill_text if skill_text is not None else core.load_skill("mbti-book-matching")
         self.system = _BASE_SYSTEM.format(skill=skill)
         self.steps: list[dict] = []
+        self.usage: dict = core.new_usage()
         self.seen: dict[str, dict] = {}   # 도구 결과에 나온 책 (정규화 제목 → 정보)
 
     def _remember(self, title: str, author: str = "", isbn: str = "", source: str = "") -> None:
@@ -283,7 +284,7 @@ class RecommendAgent:
         text = await core.run_tool_loop(
             self.client, model=self.model, effort=self.effort, system=self.system,
             tools=TOOLS, user_content=user, execute=self._execute,
-            max_turns=self.max_turns, steps=self.steps, output_format=OUTPUT_FORMAT,
+            max_turns=self.max_turns, steps=self.steps, usage=self.usage, output_format=OUTPUT_FORMAT,
         )
         data = json.loads(text)
         books, dropped = self._verify(data.get("books") or [])

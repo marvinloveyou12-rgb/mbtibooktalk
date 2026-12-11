@@ -63,6 +63,7 @@ async def run_tool_loop(
     max_turns: int,
     steps: list[dict],
     output_format: Optional[dict] = None,
+    usage: Optional[dict] = None,
 ) -> str:
     """Claude가 도구를 다 쓸 때까지 반복하고 최종 텍스트를 돌려준다.
 
@@ -90,6 +91,8 @@ async def run_tool_loop(
             fallbacks="default",
             messages=messages,
         )
+        if usage is not None:
+            _add_usage(usage, response)
 
         if response.stop_reason == "refusal":
             raise RuntimeError("model refused")
@@ -117,6 +120,45 @@ async def run_tool_loop(
             })
         messages.append({"role": "user", "content": results})
     raise RuntimeError("agent did not finish within max turns")
+
+
+def new_usage() -> dict:
+    return {"calls": 0, "input": 0, "cache_read": 0, "output": 0}
+
+
+def _add_usage(usage: dict, response: Any) -> None:
+    u = getattr(response, "usage", None)
+    usage["calls"] += 1
+    if u is None:
+        return
+    usage["input"] += (getattr(u, "input_tokens", 0) or 0) + (getattr(u, "cache_creation_input_tokens", 0) or 0)
+    usage["cache_read"] += getattr(u, "cache_read_input_tokens", 0) or 0
+    usage["output"] += getattr(u, "output_tokens", 0) or 0
+
+
+def log_run(tag: str, status: str, seconds: float, *, model: str = "", steps: Optional[list] = None,
+            usage: Optional[dict] = None, extra: str = "", error: str = "") -> str:
+    """Agent 실행 결과를 Space 로그에 한 줄로 남긴다. 질문 내용 같은 개인 정보는 남기지 않는다.
+
+    예) [agent] librarian ok 12.4s model=claude-opus-5-5 calls=3 tools=search_qa_db,search_loan_stats tokens(in/cache/out)=5120/3800/640 tier=high
+    """
+    parts = [f"[agent] {tag} {status} {seconds:.1f}s"]
+    if model:
+        parts.append(f"model={model}")
+    if usage:
+        parts.append(f"calls={usage.get('calls', 0)}")
+    if steps is not None:
+        names = ",".join(s.get("tool", "?") + ("(오류)" if s.get("error") else "") for s in steps)
+        parts.append(f"tools={names or '-'}")
+    if usage:
+        parts.append(f"tokens(in/cache/out)={usage.get('input', 0)}/{usage.get('cache_read', 0)}/{usage.get('output', 0)}")
+    if extra:
+        parts.append(extra)
+    if error:
+        parts.append(f"error={error}")
+    line = " ".join(parts)
+    print(line, flush=True)
+    return line
 
 
 async def safe_execute(name: str, handlers: dict[str, Callable[[], Awaitable[tuple[str, int]]]],
