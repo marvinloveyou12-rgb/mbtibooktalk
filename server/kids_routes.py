@@ -52,6 +52,11 @@ def _load(force: bool = False) -> None:
 
 
 def _worker() -> None:
+    if os.getenv("KIDS_DIAG", "1") != "0":
+        try:
+            ks.diagnose()
+        except Exception as e:
+            print(f"[kids-diag] 실패: {e!r}", flush=True)
     every = float(os.getenv("KIDS_REFRESH_HOURS", "24")) * 3600
     first = True
     while True:
@@ -91,9 +96,10 @@ async def facets():
 
 
 @router.get("/books")
-async def books(q: str = "", age: str = "", subject: str = "", limit: int = Query(60, ge=1, le=300)):
+async def books(q: str = "", age: str = "", subject: str = "", month: str = "",
+                limit: int = Query(60, ge=1, le=3000)):
     _need_ready()
-    rows = kx.search(q[:100], age=age[:20], subject=subject[:20], limit=limit)
+    rows = kx.search(q[:100], age=age[:20], subject=subject[:20], month=month[:7], limit=limit)
     return {"total": len(rows), "books": [_public(r, {"score": r["score"], "why": r["why"]}) for r in rows]}
 
 

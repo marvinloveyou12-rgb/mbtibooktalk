@@ -101,7 +101,8 @@ class KidsAgent:
     async def _facets(self) -> tuple[str, int]:
         f = kx.facets(self._st())
         return (f"전체 {f['total']}권\n연령: " + ", ".join(f"{a} {n}" for a, n in f["ages"]) +
-                "\n주제: " + ", ".join(f"{s} {n}" for s, n in f["subjects"])), f["total"]
+                "\n주제: " + ", ".join(f"{s} {n}" for s, n in f["subjects"]) +
+                "\n최근 추천월: " + ", ".join(f"{m} {n}" for m, n in f["months"][:12])), f["total"]
 
     async def _execute(self, name: str, args: dict) -> tuple[str, int, bool]:
         return await core.safe_execute(name, {
