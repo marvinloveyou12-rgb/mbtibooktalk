@@ -117,3 +117,10 @@ def test_curated_data_js_has_all_16_types():
     data = load_curated()
     assert len(data) == 16
     assert all(len(v["books"]) >= 3 for v in data.values())
+
+
+def test_curated_books_cover_four_age_groups_in_order():
+    """유형마다 초등 저학년·초등 고학년·중고등·성인 한 권씩, 그 순서로."""
+    for mbti, v in load_curated().items():
+        assert [b["age"] for b in v["books"]] == ["초등 저학년", "초등 고학년", "중고등", "성인"], mbti
+        assert all(len(b["isbn"]) == 13 and b["isbn"].isdigit() for b in v["books"]), mbti

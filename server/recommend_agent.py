@@ -54,7 +54,7 @@ def is_enabled() -> bool:
 # ── 큐레이션 데이터 (js/data.js) ─────────────────────────────
 _TYPE_RE = re.compile(r"^  ([EI][NS][TF][JP]): \{", re.M)
 _BOOK_RE = re.compile(
-    r"\{\s*title:\s*'([^']*)',\s*author:\s*'([^']*)',\s*year:\s*(\d+),\s*isbn:\s*'([^']*)'"
+    r"\{\s*title:\s*'([^']*)',\s*author:\s*'([^']*)',\s*year:\s*(\d+),\s*isbn:\s*'([^']*)'(?:,\s*age:\s*'([^']*)')?"
     r".*?reason:\s*'([^']*)'",
     re.S,
 )
@@ -74,8 +74,8 @@ def load_curated(path: str = str(_DATA_JS)) -> dict:
             "name": name.group(1) if name else "",
             "desc": desc.group(1) if desc else "",
             "books": [
-                {"title": t, "author": a, "year": int(y), "isbn": isbn, "reason": r}
-                for t, a, y, isbn, r in _BOOK_RE.findall(block)
+                {"title": t, "author": a, "year": int(y), "isbn": isbn, "age": age, "reason": r}
+                for t, a, y, isbn, age, r in _BOOK_RE.findall(block)
             ],
         }
     return out
@@ -199,7 +199,8 @@ class RecommendAgent:
         lines = [f"{mbti} {info['name']} — {info['desc']}"]
         for b in info["books"]:
             self._remember(b["title"], b["author"], b["isbn"], "curated")
-            lines.append(f"• {b['title']} / {b['author']} ({b['year']}) ISBN {b['isbn']} — {b['reason']}")
+            age = f" [{b['age']}]" if b.get("age") else ""
+            lines.append(f"• {b['title']} / {b['author']} ({b['year']}){age} ISBN {b['isbn']} — {b['reason']}")
         return "\n".join(lines), len(info["books"])
 
     async def _community(self, mbti: str) -> tuple[str, int]:
