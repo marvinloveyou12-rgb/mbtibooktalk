@@ -35,9 +35,10 @@ SOURCES = {
     "kids_search": "어린이 도서 검색",
     "book_search": "도서 검색(추천 등록)",
     "view_book": "책 상세 조회",
+    "view_lib": "사서 답변 속 책 조회",
     "view_kids": "어린이 도서 조회",
 }
-VIEW_SOURCES = {"view_book", "view_kids"}
+VIEW_SOURCES = {"view_book", "view_kids", "view_lib"}
 
 # 주제 분류 — 앞에 있는 주제가 동점일 때 이긴다
 TOPICS: list[tuple[str, tuple[str, ...]]] = [
