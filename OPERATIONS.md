@@ -143,6 +143,29 @@ Agent는 사서 Q&A 검색, 정보나루 대출 통계, 도서 목록 검색을 
 | `LIBRARIAN_TIMEOUT` | 질문당 시간 상한(초) | `60` |
 
 Agent가 실패하거나 시간을 넘기면 자동으로 기존 템플릿 답변을 돌려주고, 응답의 `agent_fallback`에 원인을 남깁니다.
+
+### 8-1. 답변 속 책 누르기 (도서 그래프 · 의미 검색 · 퍼지 매칭 + 책 안내 Agent)
+
+답변의 『책 제목』을 누르면 책 창이 열립니다.
+- `GET /api/librarian/book?title=&author=` — `server/qa_books.py`가 사서 답변 속 도서 목록("제목 / 저자, 출판사, 연도")을 읽어 만든
+  **도서 그래프**(같은 답변에 함께 추천·같은 저자), 그 책을 추천한 답변, **하이브리드(벡터+키워드) 검색**으로 찾은 비슷한 Q&A,
+  **글자 n-gram 퍼지 매칭**으로 찾은 제목이 비슷한 책을 돌려줍니다. 그래프는 서버 시작과 Q&A 동기화 뒤에 다시 만듭니다(약 5초).
+- `POST /api/librarian/book/guide` — 책 안내 Agent(`server/book_guide_agent.py`)가 위 세 가지를 도구로 써서 책 소개·질문과의 관계·
+  다음에 읽을 책을 답합니다. 다음 책은 도구 결과에 나온 책만 남깁니다. 키가 없거나 실패하면 그래프로 만든 기본 안내.
+  같은 책·질문은 서버 메모리에 300건까지 캐시, IP당 분당 10회까지만 Claude를 부릅니다.
+
+| 환경변수 | 설명 | 기본값 |
+|---|---|---|
+| `BOOK_GUIDE_AGENT` | `0`이면 책 안내 Agent 끄기 | `1` |
+| `BOOK_GUIDE_EFFORT` / `BOOK_GUIDE_MAX_TURNS` / `BOOK_GUIDE_TIMEOUT` | 노력 수준 / 최대 호출 / 시간 상한(초) | `low` / `4` / `45` |
+
+### 8-2. 우리 학교 도서관에서 찾기 (독서로)
+
+모든 책 화면(사서 답변 책 창, 유형 방 책 상세, 어린이 책 창, AI 맞춤 추천)에 「🏫 우리 학교 도서관」 버튼이 있습니다.
+처음 누르면 지역 + 학교 이름으로 학교를 고르고(`GET /api/school/search` → 독서로 학교 목록, 브라우저가 직접 못 불러 서버가 대신 조회),
+고른 학교는 그 사람의 브라우저(localStorage)에만 저장됩니다. 그 뒤로는 독서로 「우리학교 검색」 결과
+(`read365.edunet.net/SchoolSearchResult?searchKeyword=책&provCode=&neisCode=&schoolName=`)가 새 창으로 바로 열려
+우리 학교 소장 여부·청구기호·대출 가능 여부를 볼 수 있습니다. 독서로 주소 형식이 바뀌면 `index.html`의 `schUrl()`만 고치면 됩니다.
 테스트: `python -m pytest server/tests -q` (가짜 클라이언트 사용, API 키 불필요)
 
 ## 9. 맞춤 추천 Agent

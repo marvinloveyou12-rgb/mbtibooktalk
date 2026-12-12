@@ -758,6 +758,58 @@ img{max-width:100%}
   .kd-node .cover-ph{font-size:.42rem;line-height:1.2}
 }
 .kd-rel em{font-style:normal;color:#9A3412;font-size:.68rem}
+/* 사서 답변 속 책 — 누르면 도서 그래프·의미 검색·퍼지 매칭 모달 */
+.lib-book[data-t]{cursor:pointer;border-bottom:2px dotted #14B8A6;border-radius:3px;transition:background .15s}
+.lib-book[data-t]:hover,.lib-book[data-t]:focus-visible{background:#CCFBF1;outline:none}
+.lib-book-hint{font-size:.74rem;color:#0F766E;background:#F0FDFA;border-radius:8px;padding:7px 10px;margin-top:10px;line-height:1.5}
+.lb-ai{background:linear-gradient(135deg,#F0FDFA,#EEF2FF);border:1px solid #CCFBF1;border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+.lb-ai h4{margin:0 0 6px;font-size:.88rem;color:#0F766E;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lb-ai p{font-size:.84rem;line-height:1.7;margin:0 0 6px;color:#1F2937}
+.lb-ai .lb-fq{background:rgba(255,255,255,.7);border-radius:8px;padding:6px 8px}
+.lb-ai .lb-wait{color:#6B7280}
+.lb-next-t{font-size:.76rem;font-weight:800;color:#4338CA;margin:8px 0 4px}
+.lb-next{display:flex;flex-direction:column;gap:6px}
+.lb-next button{text-align:left;border:1px solid #C7D2FE;background:#fff;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:.78rem;cursor:pointer;line-height:1.45;min-height:44px}
+.lb-next button:hover{border-color:#6366F1;background:#EEF2FF}
+.lb-next button span{display:block;color:#4B5563;font-size:.72rem}
+.lb-steps{font-size:.68rem;color:#6B7280;margin-top:8px}
+.lb-legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.66rem;color:#6B7280;margin-top:2px}
+.lb-legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.lb-qa{display:block;text-decoration:none;color:#1F2937;background:#FAFAF9;border:1px solid #F3F4F6;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.78rem;line-height:1.5}
+.lb-qa:hover{border-color:#99F6E4;background:#F0FDFA}
+.lb-qa small{color:#6B7280;font-size:.68rem}
+.lb-qa span{display:block;color:#6B7280;font-size:.72rem;margin-top:2px;max-height:3em;overflow:hidden}
+.lb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lb-chips button{border:1px solid #99F6E4;background:#fff;color:#115E59;border-radius:999px;padding:7px 11px;font-size:.75rem;font-family:inherit;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:36px}
+.lb-chips button:hover{background:#F0FDFA}
+.lb-chips button i{font-style:normal;color:#6B7280;margin-left:4px;font-size:.66rem}
+.lb-none{font-size:.76rem;color:#9CA3AF;padding:6px 0}
+.kd-links{flex-wrap:wrap}
+.kd-links a.sch{flex-basis:100%;background:#F0FDFA;color:#0F766E;border:1px solid #99F6E4}
+.sch-note{font-size:.7rem;color:#6B7280;margin-top:6px;text-align:right}
+.sch-note a{color:#0F766E;display:inline-block;padding:8px 2px;margin:-8px 0}
+.ll-school{background:linear-gradient(135deg,#14B8A6,#0F766E)}
+.sch-mini{display:inline-block;margin-top:6px;font-size:.7rem;font-weight:700;color:#0F766E;background:#F0FDFA;border:1px solid #99F6E4;border-radius:999px;padding:4px 9px;text-decoration:none}
+/* 우리 학교 설정 */
+.sch-modal{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px}
+.sch-box{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:86vh;overflow:auto;padding:20px 18px;position:relative}
+.sch-box h3{margin:0 36px 6px 0;font-size:1.02rem}
+.sch-box p{font-size:.78rem;color:#4B5563;margin:0 0 12px;line-height:1.6}
+.sch-cur{font-size:.8rem;background:#F0FDFA;border-radius:10px;padding:8px 10px;margin-bottom:10px;color:#115E59;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sch-cur button{border:none;background:none;color:#B91C1C;font-family:inherit;font-size:.74rem;cursor:pointer;text-decoration:underline;min-height:32px}
+.sch-row{display:flex;gap:6px}
+.sch-row select,.sch-row input{font:inherit;font-size:16px;border:1.5px solid #D1D5DB;border-radius:10px;padding:8px 8px;min-width:0;background:#fff}
+.sch-row select{flex:0 0 84px}
+.sch-row input{flex:1}
+.sch-row button{flex:none;border:none;background:#0D9488;color:#fff;font-weight:700;border-radius:10px;padding:0 14px;font-family:inherit;cursor:pointer;min-height:44px}
+.sch-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.sch-list button{text-align:left;border:1px solid #E5E7EB;background:#fff;border-radius:10px;padding:10px 12px;font-family:inherit;cursor:pointer;font-size:.86rem;min-height:44px}
+.sch-list button:hover{border-color:#14B8A6;background:#F0FDFA}
+.sch-list button small{display:block;color:#6B7280;font-size:.7rem;margin-top:2px}
+.sch-msg{font-size:.78rem;color:#6B7280;padding:8px 2px}
+.sch-foot{margin-top:14px;font-size:.74rem;color:#6B7280;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sch-foot a{color:#0F766E;font-weight:700}
+
 /* ── MBTI 검사: 연령별 디자인 (문항은 같음) ── */
 .tq-startcard{border-radius:var(--radius-lg);padding:24px 20px;margin-bottom:18px;text-align:center;box-shadow:var(--shadow-sm);transition:background .3s,color .3s}
 .tq-start-t{font-weight:800;font-size:1.1rem;margin-bottom:6px}
@@ -1488,6 +1540,7 @@ function renderAiRec(data) {
         <div style="font-size:.74rem;color:#374151;line-height:1.5;margin-top:6px">${_e(b.reason)}</div>
         ${b.fit ? `<div style="font-size:.7rem;color:#4338CA;margin-top:4px">🧠 ${_e(b.fit)}</div>` : ''}
         <div style="margin-top:6px"><span class="lib-src-badge" style="background:#F3F4F6;color:#4B5563">${_e(AI_REC_SOURCE[b.source] || b.source)}</span></div>
+        <a href="#" class="sch-mini" data-sch="${_e(b.title)}">🏫 우리 학교 도서관에서 찾기</a>
       </div>
     </div>`).join('');
   const t = data.mbti || state.type, td = MBTI_DATA[t] || {};
@@ -1508,7 +1561,8 @@ function renderAiRec(data) {
 // 답변 텍스트 → 읽기 쉬운 HTML (문단·제목·목록·『도서명』·[n] 인용·링크)
 function libFormat(text) {
   const inline = t => _e(t)
-    .replace(/『([^』]{1,80})』/g, '<span class="lib-book">『$1』</span>')
+    .replace(/『([^』]{1,80})』(?:(\s*[—–]\s*)([^\[\n『<]{1,40}?)(?=\s*\[\d|\s*$|\s*[,(]))?/g,
+      (m, t, sep, a) => `<span class="lib-book" role="button" tabindex="0" data-t="${t}" data-a="${a && !/미상/.test(a) ? a.trim() : ''}" title="누르면 책 정보·도서 그래프를 볼 수 있어요">『${t}』</span>${a ? sep + a : ''}`)
     .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
     .replace(/\[(\d{1,2})\]/g, '<span class="lib-cite" data-n="$1">[$1]</span>');
   const HEAD = /^(💡|📋|📚|📌|📖|✅|🔎|🧭)\s*/;
@@ -1589,6 +1643,7 @@ function libRender(data) {
   const safeText = libFormat(data.response);
 
   const _lastQuery = data.query || '';
+  LB.q = _lastQuery;
   const _lastTier  = tier;
   const _lastTscore = data.top_score || 0;
   const _lastNscore = data.norm_score || 0;
@@ -1608,6 +1663,7 @@ function libRender(data) {
       </div>
       ${data.response_mode === 'agent' ? '' : `<div class="lib-mode-note">ℹ️ 지금은 AI Agent 대신 검색 결과를 요약한 기본 답변이에요.${data.agent_fallback ? ' (AI 응답 지연으로 대체)' : ''}</div>`}
       <div class="lib-resp-text lib-fmt">${safeText}</div>
+      ${safeText.includes('class="lib-book"') ? '<div class="lib-book-hint">👆 밑줄 친 『책 제목』을 누르면 표지·도서 그래프·비슷한 사서 Q&amp;A·AI 안내를 볼 수 있어요. 🏫 우리 학교 도서관에 있는지도 바로 찾아 줘요.</div>' : ''}
       ${libAgentSteps(data.agent_steps)}
       <details class="lib-tech"><summary>검색 세부 정보</summary>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${scoreBadge}${wBadge}</div>
@@ -1630,7 +1686,7 @@ function libRender(data) {
     data.book_cards.forEach(b => {
       const link = b.detail_link || '#';
       html += `<div class="lib-source-card" style="border-left:4px solid #0D9488">
-        <div class="lib-src-q">『${_e(b.title)}』</div>
+        <div class="lib-src-q"><span class="lib-book" role="button" tabindex="0" data-t="${_e(b.title)}" data-a="${_e(b.author||'')}">『${_e(b.title)}』</span></div>
         <div style="font-size:.78rem;color:#374151;line-height:1.6;margin-top:4px">
           ${_e(b.author||'-')} · ${_e(b.publisher||'-')} (${_e(b.year||'-')})<br>
           분류: ${_e(b.kdc_name||'-')} · 청구기호: ${_e(b.call_no||'-')}
@@ -1638,6 +1694,7 @@ function libRender(data) {
         <div style="margin-top:8px">
           <a href="${_e(link)}" target="_blank" rel="noopener"
              style="font-size:.75rem;color:#0F766E;text-decoration:underline">국립중앙도서관 상세 →</a>
+          <a href="#" class="sch-mini" data-sch="${_e(b.title)}">🏫 우리 학교 도서관</a>
         </div>
       </div>`;
     });
@@ -2666,7 +2723,8 @@ async function kOpen(id){
         <div class="kd-tags">${(b.ages||[]).map(a=>`<span>${kEsc(a)}</span>`).join('')}${b.subject?`<span>${kEsc(b.subject)}</span>`:''}${(b.keywords||[]).map(k=>`<span class="kw">#${kEsc(k)}</span>`).join('')}</div>
       </div></div>
     <div class="kd-intro">${kEsc(b.intro||'소개글이 없어요.')}</div>
-    <div class="kd-links"><a class="nl" href="${kEsc(b.detail_url)}" target="_blank" rel="noopener">도서관 상세보기</a><a class="y" href="${yes}" target="_blank" rel="noopener">YES24에서 보기</a></div>
+    <div class="kd-links"><a class="nl" href="${kEsc(b.detail_url)}" target="_blank" rel="noopener">도서관 상세보기</a><a class="y" href="${yes}" target="_blank" rel="noopener">YES24에서 보기</a><a class="sch" href="#" data-sch="${kEsc(b.title)}"><span class="sch-label">${schLabel()}</span></a></div>
+    ${schNote()}
     </div><div class="kd-col-graph">
     ${rel.length?`<div class="kd-sec">🕸️ 관계 지도<small>표지를 누르면 그 책이 가운데로 와요</small></div>
     ${kNet(b,rel)}
@@ -2688,6 +2746,183 @@ function kNet(center, rel){
   </div>`;
 }
 function kClose(){const m=document.getElementById('kdModal'); if(m) m.remove(); document.body.style.overflow='';}
+
+/* ══════════════════════════════════════════
+   학교도서관 '우리학교 검색'(독서로 read365) 연결
+   학교를 한 번 고르면(이 기기에만 저장) 책마다 우리 학교 소장 여부 검색으로 바로 간다
+   ══════════════════════════════════════════ */
+const READ365 = 'https://read365.edunet.net';
+const SCH_PROVS = [['B10','서울'],['C10','부산'],['D10','대구'],['E10','인천'],['F10','광주'],['G10','대전'],['H10','울산'],['I10','세종'],
+  ['J10','경기'],['K10','강원'],['M10','충북'],['N10','충남'],['P10','전북'],['Q10','전남'],['R10','경북'],['S10','경남'],['T10','제주']];
+let _schResults = [];
+function schGet(){
+  try{ const s=JSON.parse(localStorage.getItem('mySchool')||'null');
+    return s && /^[A-Z]\d{2}$/.test(s.provCode) && s.neisCode && s.schoolName ? s : null; }catch(e){ return null; }
+}
+function schUrl(title, s){
+  s = s || schGet();
+  if(!s) return READ365 + '/SchoolSearch';
+  const kw = String(title||'').replace(/\s*[:：]\s.*$/,'').slice(0,80);
+  return READ365 + '/SchoolSearchResult?' + new URLSearchParams({searchKeyword:kw, provCode:s.provCode, neisCode:s.neisCode, schoolName:s.schoolName});
+}
+function schLabel(){ const s=schGet(); return s ? `🏫 ${kEsc(s.schoolName)} 도서관에 있는지 찾기` : '🏫 우리 학교 도서관에 있는지 찾기'; }
+function schNote(){ const s=schGet();
+  return `<div class="sch-note">${s ? `우리 학교: <b>${kEsc(s.schoolName)}</b> · ` : ''}<a href="#" data-sch-set="1">${s ? '학교 바꾸기' : '우리 학교 설정'}</a> · 독서로(학교도서관) 검색</div>`; }
+function schRefresh(){
+  document.querySelectorAll('.sch-label').forEach(el=>el.innerHTML=schLabel());
+  document.querySelectorAll('.sch-note').forEach(el=>el.outerHTML=schNote());
+}
+function schGo(title){
+  const s=schGet();
+  if(s){ window.open(schUrl(title,s), '_blank', 'noopener'); return; }
+  schPicker(title);
+}
+function schClose(){ const m=document.getElementById('schModal'); if(m) m.remove(); }
+function schPicker(pending){
+  schClose();
+  const s=schGet(), last=localStorage.getItem('mySchoolProv')||'B10';
+  const m=document.createElement('div'); m.id='schModal'; m.className='sch-modal';
+  m.onclick=e=>{ if(e.target===m) schClose(); };
+  m.dataset.pending=pending||'';
+  m.innerHTML=`<div class="sch-box" role="dialog" aria-modal="true" aria-labelledby="schH">
+    <button class="kd-x" onclick="schClose()" aria-label="닫기">✕</button>
+    <h3 id="schH">🏫 우리 학교 도서관 설정</h3>
+    <p>학교를 한 번 고르면 책마다 <b>독서로(학교도서관 우리학교 검색)</b>에서 우리 학교 도서관에 그 책이 있는지, 빌릴 수 있는지 바로 찾아 줘요. 학교 정보는 이 기기(브라우저)에만 저장돼요.</p>
+    ${s?`<div class="sch-cur"><span>지금: <b>${kEsc(s.schoolName)}</b></span><button type="button" onclick="schClear()">설정 지우기</button></div>`:''}
+    <form class="sch-row" onsubmit="event.preventDefault();schFind()">
+      <select id="schProv" aria-label="지역">${SCH_PROVS.map(([c,n])=>`<option value="${c}"${(s?.provCode||last)===c?' selected':''}>${n}</option>`).join('')}</select>
+      <input id="schQ" placeholder="학교 이름 (예: 경복)" maxlength="30" aria-label="학교 이름" autocomplete="off" enterkeyhint="search">
+      <button type="submit">찾기</button>
+    </form>
+    <div class="sch-list" id="schList" aria-live="polite"></div>
+    <div class="sch-foot"><a href="${READ365}/SchoolSearch" target="_blank" rel="noopener">독서로에서 직접 찾기 ↗</a>${pending?`<span>찾을 책: 『${kEsc(pending)}』</span>`:''}</div>
+  </div>`;
+  document.body.appendChild(m);
+  setTimeout(()=>{ const q=document.getElementById('schQ'); if(q && window.innerWidth>=640) q.focus(); }, 60);
+}
+async function schFind(){
+  const prov=document.getElementById('schProv').value, q=document.getElementById('schQ').value.trim();
+  const list=document.getElementById('schList');
+  if(!q){ list.innerHTML='<div class="sch-msg">학교 이름을 입력해 주세요.</div>'; return; }
+  localStorage.setItem('mySchoolProv', prov);
+  list.innerHTML='<div class="sch-msg">찾는 중…</div>';
+  try{
+    const r=await fetch(API_BASE+'/api/school/search?'+new URLSearchParams({prov,q}));
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||'');
+    _schResults=d.schools||[];
+    list.innerHTML=_schResults.length ? _schResults.map((x,i)=>`<button type="button" onclick="schPick(${i})">${kEsc(x.schoolName)}<small>${kEsc(x.schoolLevel)} · ${kEsc(x.addr)}</small></button>`).join('')
+      : '<div class="sch-msg">찾는 학교가 없어요. 지역과 이름을 확인해 주세요.</div>';
+  }catch(e){ list.innerHTML=`<div class="sch-msg">${kEsc(e.message||'학교 목록을 불러오지 못했어요. 잠시 후 다시 해 주세요.')}</div>`; }
+}
+function schPick(i){
+  const x=_schResults[i]; if(!x) return;
+  localStorage.setItem('mySchool', JSON.stringify({provCode:x.provCode, neisCode:x.neisCode, schoolName:x.schoolName}));
+  const pending=document.getElementById('schModal')?.dataset.pending||'';
+  schClose(); schRefresh();
+  if(typeof showToast==='function') showToast(`🏫 ${x.schoolName}(으)로 설정했어요`);
+  if(pending) window.open(schUrl(pending), '_blank', 'noopener');
+}
+function schClear(){ localStorage.removeItem('mySchool'); const p=document.getElementById('schModal')?.dataset.pending||''; schRefresh(); schPicker(p); }
+
+/* ══════════════════════════════════════════
+   사서 답변 속 책 — 도서 그래프 · 의미(벡터)+키워드 검색 · 퍼지 매칭 + AI Agent 안내
+   ══════════════════════════════════════════ */
+const LB = {q:'', seq:0};
+function lbCover(title, author){
+  return `<div class="kd-cv" data-isbn="" data-q="${kEsc((title+' '+(author||'')).trim())}"><div class="cover-ph">${kEsc(title)}</div></div>`;
+}
+function lbClose(){ const m=document.getElementById('lbModal'); if(m) m.remove(); LB.seq++; if(!document.getElementById('kdModal')) document.body.style.overflow=''; }
+function lbEdge(r){
+  if(r.reasons.includes('같은 저자')) return {c:'#EC4899', l:'같은 저자'};
+  const m=(r.reasons.find(x=>x.startsWith('같은 사서 답변'))||'').match(/(\d+)건/);
+  return {c:'#14B8A6', l: m ? `함께 추천 ×${m[1]}` : '함께 추천'};
+}
+function lbNet(c, rel){
+  const n=rel.length, R=37, max=Math.max(...rel.map(r=>r.score),0.01);
+  const pts=rel.map((r,i)=>{const t=-Math.PI/2+i*2*Math.PI/n; return {r,e:lbEdge(r),x:50+R*Math.cos(t),y:50+R*Math.sin(t)};});
+  const lines=pts.map(p=>`<line x1="50" y1="50" x2="${p.x}" y2="${p.y}" stroke="${p.e.c}" stroke-width="${(1+3*p.r.score/max)/3}" stroke-linecap="round" opacity=".8"/>`).join('');
+  return `<div class="kd-net" role="group" aria-label="도서 관계 지도"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+    ${pts.map(p=>`<span class="kd-elabel" style="left:${50+(p.x-50)*.55}%;top:${50+(p.y-50)*.55}%;border-color:${p.e.c}66;color:#374151">${kEsc(p.e.l)}</span>`).join('')}
+    <div class="kd-node center" style="left:50%;top:50%">${lbCover(c.title,c.author)}</div>
+    ${pts.map(p=>`<div class="kd-node" style="left:${p.x}%;top:${p.y}%" data-lbt="${kEsc(p.r.title)}" data-lba="${kEsc(p.r.author)}" role="button" tabindex="0" title="${kEsc(p.r.title)}">${lbCover(p.r.title,p.r.author)}<div class="kd-nt">${kEsc(p.r.title)}</div></div>`).join('')}
+  </div>
+  <div class="lb-legend"><span><i style="background:#14B8A6"></i>같은 사서 답변에 함께 추천</span><span><i style="background:#EC4899"></i>같은 저자</span><span>선이 굵을수록 자주 함께 나옴</span></div>`;
+}
+function lbQa(x, kind){
+  const date=(x.answer_date||'').slice(0,10), meta=[kind, x.subject, date].filter(Boolean).map(kEsc).join(' · ');
+  const href=x.source_url||'#';
+  return `<a class="lb-qa" href="${kEsc(href)}" target="_blank" rel="noopener"><small>${meta}</small><br><b>Q.</b> ${kEsc((x.question||'').slice(0,140))}${x.answer?`<span>${kEsc(x.answer.replace(/\s+/g,' ').slice(0,140))}</span>`:''}</a>`;
+}
+function lbAiHtml(g){
+  const names={get_book_graph:'도서 그래프', search_librarian_qa:'하이브리드 검색', fuzzy_find_books:'퍼지 매칭'};
+  const steps=g.used_claude
+    ? `AI Agent · 도구 ${g.agent_steps.length}회${g.agent_steps.length?` (${[...new Set(g.agent_steps.map(s=>names[s.tool]||s.tool))].join(', ')})`:''}`
+    : 'AI 대신 책 소개와 도서 그래프로 안내했어요';
+  return `<h4>🤖 AI 사서 Agent의 안내 ${g.used_claude?'<span class="lib-resp-badge">Claude Agent</span>':''}</h4>
+    <p>${kEsc(g.summary)}</p>
+    ${g.for_question?`<p class="lb-fq">💬 ${kEsc(g.for_question)}</p>`:''}
+    ${(g.read_next||[]).length?`<div class="lb-next-t">다음에 읽어 볼 책</div><div class="lb-next">${g.read_next.map(r=>`<button type="button" data-lbt="${kEsc(r.title)}"><b>『${kEsc(r.title)}』</b><span>${kEsc(r.reason)}</span></button>`).join('')}</div>`:''}
+    <div class="lb-steps">${steps}</div>`;
+}
+async function libBookOpen(title, author){
+  title=String(title||'').trim(); author=String(author||'').replace(/저자\s*미상/,'').trim();
+  if(!title) return;
+  const seq=++LB.seq;
+  let m=document.getElementById('lbModal');
+  if(!m){ m=document.createElement('div'); m.id='lbModal'; m.className='kd-modal'; m.onclick=e=>{ if(e.target===m) lbClose(); }; document.body.appendChild(m); }
+  const x='<button class="kd-x" onclick="lbClose()" aria-label="닫기">✕</button>';
+  m.innerHTML=`<div class="kd-sheet" role="dialog" aria-modal="true" aria-label="『${kEsc(title)}』 책 정보">${x}<div class="kd-empty">『${kEsc(title)}』 정보를 모으는 중…<br><small>도서 그래프 · 의미 검색 · 퍼지 매칭</small></div></div>`;
+  document.body.style.overflow='hidden';
+  const sheet=m.querySelector('.kd-sheet');
+  let d;
+  try{ const r=await fetch(API_BASE+'/api/librarian/book?'+new URLSearchParams({title,author})); if(!r.ok) throw 0; d=await r.json(); }
+  catch(e){ if(seq===LB.seq) sheet.innerHTML=`${x}<div class="kd-empty">책 정보를 불러오지 못했어요.</div>`; return; }
+  if(seq!==LB.seq) return;
+  const b=d.book||{title, author, publisher:'', year:'', mentions:0}, name=b.title, au=b.author||author, q=(name+' '+au).trim();
+  const vec=d.vector_engine==='tfidf'?'TF-IDF 벡터':'의미 벡터';
+  sheet.innerHTML=`${x}
+    <div class="kd-cols"><div class="kd-col-info">
+      <div class="kd-top">${lbCover(name,au)}
+        <div style="min-width:0"><h3>${kEsc(name)}</h3>
+          <div class="kd-meta">${au?kEsc(au)+'<br>':''}${[b.publisher,b.year].filter(Boolean).map(kEsc).join(' · ')}</div>
+          <div class="kd-tags">${d.book?`<span>사서 답변 ${b.mentions}건에서 추천</span>`:'<span class="kw">사서 답변 도서 목록 밖의 책</span>'}${d.book&&d.book.score<1?`<span class="kw">퍼지 매칭 ${Math.round(d.book.score*100)}%</span>`:''}</div>
+        </div></div>
+      <div class="kd-intro" id="lbDesc">책 소개를 불러오는 중…</div>
+      <div class="kd-links"><a class="y" href="${yes24Url('',q)}" target="_blank" rel="noopener">YES24에서 보기</a><a class="sch" href="#" data-sch="${kEsc(name)}"><span class="sch-label">${schLabel()}</span></a></div>
+      ${schNote()}
+      <div class="lb-ai" id="lbAi" aria-live="polite"><h4>🤖 AI 사서 Agent의 안내</h4><p class="lb-wait">도서 그래프와 사서 Q&amp;A를 살펴보는 중이에요… (최대 40초)</p></div>
+    </div><div class="kd-col-graph">
+      ${d.related.length?`<div class="kd-sec">🕸️ 도서 그래프<small>사서 답변 ${d.graph_size.answers.toLocaleString()}건 속 책 ${d.graph_size.books.toLocaleString()}권으로 만든 관계</small></div>
+      ${lbNet({title:name,author:au}, d.related)}
+      <div class="kd-rel">${d.related.map(r=>`<div data-lbt="${kEsc(r.title)}" data-lba="${kEsc(r.author)}" role="button" tabindex="0">${lbCover(r.title,r.author)}<span style="min-width:0"><b>${kEsc(r.title)}</b>${r.author?` <small style="color:#6B7280">${kEsc(r.author)}</small>`:''}<br><em style="color:#0F766E">${kEsc(r.reasons.join(' · '))}</em></span></div>`).join('')}</div>`
+      :`<div class="kd-sec">🕸️ 도서 그래프</div><div class="lb-none">${d.book?'함께 추천된 책이 아직 없어요.':'사서 답변의 도서 목록에서 이 책을 찾지 못했어요. 아래 비슷한 Q&amp;A와 제목을 참고해 보세요.'}</div>`}
+      ${d.mentions.length?`<div class="kd-sec">📌 이 책을 추천한 사서 답변<small>국립중앙도서관 원문으로 연결</small></div>${d.mentions.map(x=>lbQa(x,'')).join('')}`:''}
+      <div class="kd-sec">🔎 의미가 비슷한 사서 Q&amp;A<small>${vec} + 키워드 하이브리드</small></div>
+      ${d.similar_qa.length?d.similar_qa.map(x=>lbQa(x, x.search_type==='hybrid'?'하이브리드':x.search_type==='vector'?'벡터':'키워드')).join(''):'<div class="lb-none">비슷한 Q&amp;A가 없어요.</div>'}
+      ${d.fuzzy.length?`<div class="kd-sec">🔤 제목이 비슷한 책<small>글자 n-gram 퍼지 매칭 · 띄어쓰기·부제·오타에 강해요</small></div>
+      <div class="lb-chips">${d.fuzzy.map(f=>`<button type="button" data-lbt="${kEsc(f.title)}" data-lba="${kEsc(f.author)}" title="${kEsc(f.title)} / ${kEsc(f.author)}">${kEsc(f.title)}<i>${Math.round(f.score*100)}%</i></button>`).join('')}</div>`:''}
+    </div></div>`;
+  sheet.scrollTop=0;
+  kHydrateCovers(m);
+  _yes24Info(q,'').then(i=>{ const el=seq===LB.seq&&document.getElementById('lbDesc'); if(el) el.textContent=(i&&i.desc)||'온라인 서점 책 소개를 찾지 못했어요.'; });
+  fetch(API_BASE+'/api/librarian/book/guide',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({title:name, author:au, question:LB.q})})
+    .then(r=>r.ok?r.json():Promise.reject())
+    .then(g=>{ const el=seq===LB.seq&&document.getElementById('lbAi'); if(el) el.innerHTML=lbAiHtml(g); })
+    .catch(()=>{ const el=seq===LB.seq&&document.getElementById('lbAi'); if(el) el.innerHTML='<h4>🤖 AI 사서 Agent의 안내</h4><p class="lb-wait">지금은 AI 안내를 불러오지 못했어요. 오른쪽 도서 그래프와 비슷한 Q&amp;A를 참고해 주세요.</p>'; });
+}
+/* 책 제목·학교 찾기 버튼은 화면 어디에 있든 한 곳에서 받는다 */
+document.addEventListener('click', e=>{
+  const sch=e.target.closest('[data-sch]'); if(sch){ e.preventDefault(); schGo(sch.dataset.sch); return; }
+  const set=e.target.closest('[data-sch-set]'); if(set){ e.preventDefault(); schPicker(''); return; }
+  const bk=e.target.closest('.lib-book[data-t],[data-lbt]');
+  if(bk){ e.preventDefault(); libBookOpen(bk.dataset.t||bk.dataset.lbt, bk.dataset.a||bk.dataset.lba||''); }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(document.getElementById('schModal')) schClose(); else if(document.getElementById('lbModal')) lbClose(); return; }
+  if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('.lib-book[data-t],[data-lbt][role="button"]')){ e.preventDefault(); e.target.click(); }
+});
 
 /* ══════════════════════════════════════════
    PAGE: BOOK DETAIL
@@ -2739,7 +2974,9 @@ function renderDetail() {
       <div class="link-grid">
         <a href="${yes24Url(b.isbn,b.title)}" target="_blank" class="lib-link ll-yes24"><span class="ll-icon">📦</span>YES24</a>
         <a href="${googleUrl(b.title,b.author)}" target="_blank" class="lib-link ll-google"><span class="ll-icon">📖</span>구글 북스</a>
+        <a href="#" data-sch="${_e(b.title)}" class="lib-link ll-school"><span class="ll-icon">🏫</span>우리 학교</a>
       </div>
+      ${schNote()}
     </div>
     </div><div class="dt-main">
     <div class="sec-card" id="descCard">

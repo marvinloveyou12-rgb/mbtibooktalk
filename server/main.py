@@ -59,6 +59,9 @@ def _rebuild_indexes():
     """Q&A가 늘었을 때 검색 인덱스(TF-IDF, 가능하면 시맨틱)를 다시 만든다."""
     invalidate_cache()
     _build_index()
+    from . import qa_books as _qb_mod
+    _qb_mod.invalidate()
+    _qb_mod.warm()
     try:
         from .semantic_engine import build_index as _sem_build, invalidate_cache as _sem_inv, is_available
         if is_available():
@@ -99,6 +102,9 @@ def _startup():
                 _sem_build()
         except Exception as e:
             print(f"[startup] semantic index 빌드 스킵: {e}")
+        # 사서 답변 속 도서 그래프 — 첫 클릭이 느리지 않게 미리 만든다
+        from . import qa_books as _qb_mod
+        _qb_mod.warm()
     _qa_sync.start(_rebuild_indexes)
 
 _threading.Thread(target=_startup, daemon=True).start()
@@ -816,6 +822,152 @@ async def admin_stats_csv(request: Request, days: int = 0, src: str = "", x_admi
     body = _stats.export_csv(*_stats_args(days, src))
     return Response(content=body.encode("utf-8"), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="search_stats.csv"'})
+
+
+# ── 사서 답변 속 책: 도서 그래프 · 시맨틱 검색 · 퍼지 매칭 + AI 가이드 ──────
+from collections import OrderedDict as _OrderedDict
+from . import qa_books as _qb
+from . import book_guide_agent as _guide
+
+_rate_hits: dict[str, dict[str, list[float]]] = {}
+
+
+def _rate_ok(bucket: str, request: Request, limit: int, window: float = 60.0) -> bool:
+    """IP당 분당 호출 수 제한(메모리에만, 저장하지 않는다)."""
+    ip = _client_ip(request)
+    now = _time.time()
+    hits_by_ip = _rate_hits.setdefault(bucket, {})
+    hits = [t for t in hits_by_ip.get(ip, []) if now - t < window]
+    if len(hits) >= limit:
+        hits_by_ip[ip] = hits
+        return False
+    hits_by_ip[ip] = hits + [now]
+    if len(hits_by_ip) > 5000:
+        hits_by_ip.clear()
+    return True
+
+
+def _lib_book_payload(title: str, author: str) -> dict:
+    g = _qb.graph()
+    m = _qb.match(title, author, g=g)
+    rel = _qb.related(m["key"], limit=8, g=g) if m else []
+    men = _qb.mentions(m["key"], limit=6, g=g) if m else []
+    skip = {_qb.norm(title)} | ({m["key"]} if m else set()) | {r["key"] for r in rel}
+    # 퍼지(글자 n-gram) 유사도가 너무 낮은 제목은 잡음이라 보여 주지 않는다
+    fz = [f for f in _qb.fuzzy(title, author, limit=12, g=g) if f["key"] not in skip and f["score"] >= 0.25][:6]
+    # 시맨틱(벡터) + 키워드 하이브리드 — 책을 추천한 답변은 이미 위에 보이므로 뺀다
+    men_keys = {x["rec_key"] for x in men}
+    sim = _format_sources(hybrid_search(f"{title} {author}".strip(), 10))
+    similar = [s for s in sim if s.get("rec_key") not in men_keys][:5]
+    for x in men:
+        x["source_url"] = NL_QA_VIEW_URL.format(rec_key=x.get("rec_key", ""))
+    return {
+        "query": {"title": title, "author": author},
+        "book": m,
+        "related": rel,
+        "mentions": men,
+        "similar_qa": similar,
+        "vector_engine": sim[0].get("vector_engine", "tfidf") if sim else "",
+        "fuzzy": fz,
+        "graph_size": {"books": len(g["books"]), "answers": len(g["qa_books"])},
+    }
+
+
+@app.get("/api/librarian/book")
+async def librarian_book(title: str = Query(..., max_length=120), author: str = Query("", max_length=60)):
+    """사서 답변에서 누른 책 — 도서 그래프(함께 추천·같은 저자), 추천한 답변, 의미가 비슷한 Q&A, 제목이 비슷한 책."""
+    title, author = title.strip(), author.strip()
+    if not _qb.norm(title):
+        raise HTTPException(status_code=400, detail="책 제목이 필요해요.")
+    out = await _core.run_blocking(_lib_book_payload, title, author)
+    _stats.record("view_lib", title=title, author=author)
+    return out
+
+
+class BookGuideIn(BaseModel):
+    title: str
+    author: str = ""
+    question: str = ""
+
+
+_guide_cache: "_OrderedDict[tuple, dict]" = _OrderedDict()
+_GUIDE_CACHE_MAX = 300
+
+
+@app.post("/api/librarian/book/guide")
+async def librarian_book_guide(body: BookGuideIn, request: Request):
+    """AI Agent가 도서 그래프·Q&A 검색·퍼지 매칭 도구로 책을 풀어 준다. 못 쓰면 규칙 기반 안내."""
+    title, author, question = body.title.strip()[:120], body.author.strip()[:60], body.question.strip()[:300]
+    if not _qb.norm(title):
+        raise HTTPException(status_code=400, detail="책 제목이 필요해요.")
+    key = (_qb.norm(title), _qb.norm(author), question)
+    if key in _guide_cache:
+        _guide_cache.move_to_end(key)
+        return {**_guide_cache[key], "cached": True}
+    info = await _yes24_info(f"{title} {author}".strip(), "")
+    desc = info.get("desc", "")
+    out = None
+    if not _guide.is_enabled():
+        _core.log_run("book-guide", "off(ANTHROPIC_API_KEY 없음 또는 BOOK_GUIDE_AGENT=0)→fallback", 0.0)
+    elif not _rate_ok("guide", request, 10):
+        _core.log_run("book-guide", "rate-limited→fallback", 0.0)
+    else:
+        agent = _guide.BookGuideAgent(qa_search=lambda q: hybrid_search(q, 6))
+        t0 = _time.monotonic()
+        try:
+            out = await agent.run(title, author, question, desc)
+            _core.log_run("book-guide", "ok", _time.monotonic() - t0, model=agent.model, steps=agent.steps,
+                          usage=agent.usage, extra=f"next={len(out['read_next'])} q_len={len(question)}")
+        except Exception as e:
+            _core.log_run("book-guide", "FAIL→fallback", _time.monotonic() - t0, model=agent.model,
+                          steps=agent.steps, usage=agent.usage, error=repr(e)[:300])
+    if out is None:
+        return await _core.run_blocking(_guide.fallback, title, author, desc)
+    _guide_cache[key] = out
+    while len(_guide_cache) > _GUIDE_CACHE_MAX:
+        _guide_cache.popitem(last=False)
+    return out
+
+
+# ── 학교도서관 '우리학교 검색'(독서로 read365) 연결 ─────────────────
+READ365_SCHOOL_API = "https://read365.edunet.net/dls/api/school/list"
+SCHOOL_PROVS = {"B10", "C10", "D10", "E10", "F10", "G10", "H10", "I10", "J10",
+                "K10", "M10", "N10", "P10", "Q10", "R10", "S10", "T10"}
+_school_cache: "_OrderedDict[tuple, list]" = _OrderedDict()
+
+
+@app.get("/api/school/search")
+async def school_search(request: Request, prov: str = Query(...), q: str = Query(..., max_length=30)):
+    """학교 이름으로 학교 찾기 — 브라우저에서 바로 부를 수 없어(CORS) 서버가 대신 묻는다."""
+    q = q.strip()
+    if prov not in SCHOOL_PROVS:
+        raise HTTPException(status_code=400, detail="지역을 골라 주세요.")
+    if len(q) < 1:
+        raise HTTPException(status_code=400, detail="학교 이름을 입력해 주세요.")
+    key = (prov, q)
+    if key in _school_cache:
+        return {"schools": _school_cache[key]}
+    if not _rate_ok("school", request, 30):
+        raise HTTPException(status_code=429, detail="잠시 후 다시 검색해 주세요.")
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            r = await client.get(READ365_SCHOOL_API, params={
+                "provCode": prov, "searchKeyword": q, "schoolLevel": "", "schoolCode": ""})
+        data = r.json().get("data") or []
+    except Exception as e:
+        print(f"[school] 학교 찾기 실패: {type(e).__name__}")
+        raise HTTPException(status_code=502, detail="학교 목록을 불러오지 못했어요.")
+    schools = [{
+        "neisCode": str(d.get("neisCode", ""))[:20],
+        "schoolName": str(d.get("schoolName", ""))[:60],
+        "schoolLevel": str(d.get("schoolLevel", ""))[:20],
+        "addr": str(d.get("addr", ""))[:80],
+        "provCode": prov,
+    } for d in data[:40] if d.get("neisCode") and d.get("schoolName")]
+    _school_cache[key] = schools
+    while len(_school_cache) > 1000:
+        _school_cache.popitem(last=False)
+    return {"schools": schools}
 
 
 # ── 네컷 QR 공유 ─────────────────────────────────────────────

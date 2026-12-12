@@ -121,6 +121,21 @@ details.daytable summary{font-size:.78rem;color:var(--gray);cursor:pointer;margi
 .prog{background:var(--light);border-radius:999px;height:10px;overflow:hidden;margin:8px 0 4px}
 .prog div{height:100%;background:var(--c-search);transition:width .4s}
 .qa-msg{font-size:.84rem;margin-top:4px}
+#qaForce{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)}
+label.hint:has(#qaForce){cursor:pointer;padding:4px 0}
+@media (max-width:520px){
+  .qa-tbl thead,.qa-tbl tr.hd{display:none}
+  .qa-tbl,.qa-tbl tbody{display:block}
+  .qa-tbl tr{display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"at at tr" "res res res" "n1 n2 n3";gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .qa-tbl tr:last-child{border-bottom:none}
+  .qa-tbl td{display:block;padding:0;border:none!important;text-align:left!important;white-space:normal!important}
+  .qa-tbl td.c-at{grid-area:at}
+  .qa-tbl td.c-tr{grid-area:tr;justify-self:end}
+  .qa-tbl td.c-res{grid-area:res}
+  .qa-tbl td.c-num{font-weight:700;font-size:.8rem}
+  .qa-tbl td.c-num:nth-of-type(4){grid-area:n1}.qa-tbl td.c-num:nth-of-type(5){grid-area:n2}.qa-tbl td.c-num:nth-of-type(6){grid-area:n3}
+  .qa-tbl td.c-num::before{content:attr(data-l) ' ';font-weight:500;color:var(--gray)}
+}
 @media (max-width:760px){ .st-grid{grid-template-columns:minmax(0,1fr)} .hbar{grid-template-columns:84px minmax(0,1fr) 38px} }
 .st-card{min-width:0}
 .seg button{min-height:38px}
@@ -255,6 +270,7 @@ let tab = 'recs';
 
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtShort(iso){ if(!iso) return ''; const d = new Date(iso); if(isNaN(d)) return iso; const p = n => String(n).padStart(2,'0'); return `${d.getMonth()+1}월 ${d.getDate()}일 ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function fmt(iso){ if(!iso) return ''; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 
@@ -382,8 +398,8 @@ async function loadQa(){
   $('qaTotals').innerHTML = `
     <div class="stat"><b>${nf(d.count)}</b><span>검색에 쓰는 Q&amp;A</span></div>
     <div class="stat"><b>${nf(d.synced_items)}</b><span>동기화로 새로 모은 Q&amp;A</span></div>
-    <div class="stat"><b style="font-size:1rem;line-height:1.9">${d.last_ok_at ? esc(fmt(d.last_ok_at)) : '아직 없음'}</b><span>마지막 성공한 동기화</span></div>
-    <div class="stat"><b style="font-size:1rem;line-height:1.9">${d.auto ? (d.next_run ? esc(fmt(d.next_run)) : `매일 ${d.hour}시`) : '꺼짐'}</b><span>다음 자동 동기화</span></div>`;
+    <div class="stat"><b style="font-size:1rem;line-height:1.9">${d.last_ok_at ? esc(fmtShort(d.last_ok_at)) : '아직 없음'}</b><span>마지막 성공한 동기화</span></div>
+    <div class="stat"><b style="font-size:1rem;line-height:1.9">${d.auto ? (d.next_run ? esc(fmtShort(d.next_run)) : `매일 ${d.hour}시`) : '꺼짐'}</b><span>다음 자동 동기화</span></div>`;
   const c = d.crawl || {};
   if (d.running){
     const pct = c.stage === 'detail' && c.total ? Math.round(c.done / c.total * 100) : (c.stage === 'indexing' ? 95 : 5);
@@ -401,10 +417,11 @@ async function loadQa(){
     <div class="kv"><span>백업 저장소 연결</span>${d.remote_ready ? '<span class="ok-t">연결됨</span>' : '<span class="hint">아직 · 첫 동기화 때 연결</span>'}</div>
     <div class="kv"><span>마지막 백업</span><span>${d.last_backup ? esc(fmt(d.last_backup)) : '-'}</span></div>
     ${d.last_error ? `<div class="kv"><span>최근 오류</span><span class="no-t" style="font-weight:500;text-align:right;overflow-wrap:anywhere">${esc(d.last_error)}</span></div>` : ''}`;
-  $('qaHist').innerHTML = d.history.length ? `<div class="scroll"><table class="tbl"><tr><th>일시</th><th>구분</th><th>결과</th><th style="text-align:right">새 Q&amp;A</th><th style="text-align:right">전체</th><th style="text-align:right">걸린 시간</th></tr>
-    ${d.history.map(h => `<tr><td class="muted" style="white-space:nowrap">${esc(fmt(h.at))}</td><td><span class="tag">${h.trigger === 'auto' ? '자동' : '관리자'}${h.force ? ' · 전체' : ''}</span></td>
-      <td>${h.ok ? '<span class="ok-t">성공</span>' : `<span class="no-t">실패</span> <span class="muted">${esc(h.error || '')}</span>`}${h.backup === false ? ' <span class="tag zero">백업 실패</span>' : ''}</td>
-      <td class="n">${nf(h.saved)}</td><td class="n">${nf(h.after)}</td><td class="n">${h.seconds >= 60 ? Math.round(h.seconds / 60) + '분' : (h.seconds || 0) + '초'}</td></tr>`).join('')}</table></div>`
+  const dur = sec => sec >= 60 ? Math.round(sec / 60) + '분' : (sec || 0) + '초';
+  $('qaHist').innerHTML = d.history.length ? `<div class="scroll"><table class="tbl qa-tbl"><tr class="hd"><th>일시</th><th>구분</th><th>결과</th><th style="text-align:right">새 Q&amp;A</th><th style="text-align:right">전체</th><th style="text-align:right">걸린 시간</th></tr>
+    ${d.history.map(h => `<tr><td class="muted c-at" style="white-space:nowrap">${esc(fmt(h.at))}</td><td class="c-tr"><span class="tag">${h.trigger === 'auto' ? '자동' : '관리자'}${h.force ? ' · 전체' : ''}</span></td>
+      <td class="c-res" style="overflow-wrap:anywhere">${h.ok ? '<span class="ok-t">성공</span>' : `<span class="no-t">실패</span> <span class="muted">${esc(h.error || '')}</span>`}${h.backup === false ? ' <span class="tag zero">백업 실패</span>' : ''}</td>
+      <td class="n c-num" data-l="새 Q&A">${nf(h.saved)}</td><td class="n c-num" data-l="전체">${nf(h.after)}</td><td class="n c-num" data-l="걸린 시간">${dur(h.seconds)}</td></tr>`).join('')}</table></div>`
     : '<div class="empty">아직 기록이 없어요.</div>';
 }
 $('qaReload').onclick = () => loadQa();
