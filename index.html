@@ -120,6 +120,8 @@ img{max-width:100%}
   .btn-arr{font-size:1.2rem}
 }
 @media(max-width:350px){.btn-icon{display:none}.main-btn{padding:13px 12px 13px 16px}}
+/* 좁은 휴대폰에서도 띠 글자가 '책 / 이야기'처럼 끊기지 않게 한 줄로 줄인다 */
+@media(max-width:380px){.subtitle-banner{white-space:nowrap;font-size:clamp(.78rem,4.1vw,.97rem);padding:10px clamp(14px,5vw,28px);letter-spacing:-.02em}}
 
 /* ── HERO BANDS ── */
 .hero-band{
@@ -1040,7 +1042,7 @@ img{max-width:100%}
 }
 /* 랜딩 두 칸: 왼쪽 로고·캐릭터, 오른쪽 버튼 — 두 칸 모두 화면 가운데(가로·세로)에 놓는다.
    확대한 브라우저(가로 900~1023px)에서도 같은 배치를 쓰고, 글자·간격은 화면 폭에 맞춰 줄인다. */
-@media(min-width:900px){
+@media(min-width:900px),(min-width:600px) and (max-height:500px) and (orientation:landscape){
   .landing-wrap{max-width:1080px;display:grid;grid-template-columns:auto minmax(340px,440px);
     column-gap:clamp(40px,7vw,104px);align-items:center;justify-items:center;align-content:center;justify-content:center;
     padding:clamp(24px,6vh,64px) clamp(24px,4vw,40px);min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
@@ -1052,6 +1054,18 @@ img{max-width:100%}
   .landing-wrap>.btn-bubble::after,.landing-wrap>.btn-bubble::before{display:none}
   .logo-mbti{font-size:clamp(3.4rem,5.4vw,4.6rem)}.logo-book,.logo-talk{font-size:clamp(3.1rem,5vw,4.2rem)}
   .subtitle-banner{font-size:clamp(.97rem,1.3vw,1.1rem)}
+}
+/* 휴대폰 가로 화면·낮은 창: 두 칸 그대로, 한 화면에 메뉴 4개가 다 보이게 줄인다 */
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){
+  .landing-wrap{padding:14px 24px;column-gap:clamp(24px,4vw,48px);grid-template-columns:auto minmax(320px,400px)}
+  .logo-mbti{font-size:2.6rem;letter-spacing:4px}.logo-book,.logo-talk{font-size:2.4rem}
+  .land-left .subtitle-banner{margin:10px 0 14px;font-size:clamp(.76rem,1.9vw,.9rem);padding:8px clamp(14px,2.6vw,22px);white-space:nowrap;letter-spacing:-.02em}
+  .land-av{width:46px;height:46px}.land-av.big{width:66px;height:66px}
+  .land-crew-cap{margin-top:6px;font-size:.76rem}
+  .btn-bubble{padding:14px 16px;gap:8px;box-shadow:5px 5px 0 var(--dark)}
+  .main-btn{padding:9px 16px;gap:12px}
+  .btn-icon{width:36px;height:36px;font-size:1.15rem}
+  .btn-line1{font-size:.74rem}.btn-line2{font-size:.95rem}
 }
 @media(min-width:1024px){
   .inner{max-width:1160px;padding:32px 40px 64px}
