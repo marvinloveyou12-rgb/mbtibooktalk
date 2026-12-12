@@ -25,6 +25,19 @@
     "userKey": "ur0wzdzem9jmqf9ysev",
     "createdAt": "2026-06-15T13:55:31.117Z"
    }
+  ],
+  "INFJ": [
+   {
+    "id": "f51c0704ddd3",
+    "title": "어린왕자",
+    "author": "앙투안 마리 드 생텍쥐페리 저/이정서 역",
+    "isbn": "9791187192596",
+    "cover": "https://image.yes24.com/goods/49855699/L",
+    "publisher": "새움",
+    "review": "어렸을 때 반드시 읽어봐야 할 고전!!",
+    "userKey": "u5gy4lluwmd8mwo83en0",
+    "createdAt": "2026-12-12T10:56:02+09:00"
+   }
   ]
  },
  "reviews": {
@@ -67,6 +80,9 @@
   ],
   "hdc_9788934945727": [
    "ur0wzdzem9jmqf9ysev"
+  ],
+  "rc_INFJ_f51c0704ddd3": [
+   "u5gy4lluwmd8mwo83en0"
   ]
  },
  "participants": {
@@ -75,6 +91,9 @@
   ],
   "ISTP": [
    "ur0wzdzem9jmqf9ysev"
+  ],
+  "INFJ": [
+   "u5gy4lluwmd8mwo83en0"
   ]
  },
  "deleted": {}
