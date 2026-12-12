@@ -55,6 +55,13 @@ img{max-width:100%}
   padding:52px 28px 40px;position:relative;overflow:hidden;
 }
 .deco-shape{position:absolute;border-radius:50%;opacity:.18;pointer-events:none}
+/* 왼쪽 묶음(로고·띠·캐릭터): 좁은 화면에서는 풀어서 버튼 아래로 캐릭터가 오게 한다 */
+.land-left{display:contents}
+.landing-wrap>.btn-bubble{order:1}
+.land-left>.land-crew{order:2}
+.land-left>.land-crew-cap{order:3}
+/* 휴대폰보다 넓으면 장식 원이 가운데 기둥 가장자리에서 잘려 보이므로 숨긴다 */
+@media(min-width:481px){.landing-wrap .deco-shape{display:none}.landing-wrap{overflow:visible}}
 .shape-1{width:120px;height:120px;background:var(--yellow);top:-30px;right:-30px}
 .shape-2{width:80px;height:80px;background:var(--green);bottom:200px;left:-20px}
 .shape-3{width:60px;height:60px;background:var(--purple);top:160px;right:10px}
@@ -247,7 +254,7 @@ img{max-width:100%}
 .go-btn.ready{opacity:1;pointer-events:all}.go-btn.ready:hover{background:var(--green-d)}
 
 /* ── LANDING CHARACTERS ── */
-.land-crew{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:22px;cursor:pointer;position:relative;z-index:1}
+.land-crew{display:flex;justify-content:center;align-items:center;gap:2px;margin-top:22px;cursor:pointer;position:relative;z-index:1}
 .land-av{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:center 15%;background:#fff;border:3px solid;
   box-shadow:0 6px 16px rgba(0,0,0,.12);margin:0 -4px;animation:landBob 2.6s ease-in-out infinite;animation-delay:var(--d)}
 .land-av.big{width:92px;height:92px;z-index:2;margin:0 2px}
@@ -1031,22 +1038,25 @@ img{max-width:100%}
   .kd-top h3{font-size:1.3rem}
   .kd-meta{font-size:.86rem}
 }
+/* 랜딩 두 칸: 왼쪽 로고·캐릭터, 오른쪽 버튼 — 두 칸 모두 화면 가운데(가로·세로)에 놓는다.
+   확대한 브라우저(가로 900~1023px)에서도 같은 배치를 쓰고, 글자·간격은 화면 폭에 맞춰 줄인다. */
+@media(min-width:900px){
+  .landing-wrap{max-width:1080px;display:grid;grid-template-columns:auto minmax(340px,440px);
+    column-gap:clamp(40px,7vw,104px);align-items:center;justify-items:center;align-content:center;justify-content:center;
+    padding:clamp(24px,6vh,64px) clamp(24px,4vw,40px);min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
+  .land-left{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .land-left>.land-crew,.land-left>.land-crew-cap{order:0}
+  .land-left .subtitle-banner{margin:clamp(14px,2.4vh,22px) 0 clamp(18px,3.4vh,34px)}
+  .land-left .land-crew{margin-top:0}
+  .landing-wrap>.btn-bubble{order:0}
+  .landing-wrap>.btn-bubble::after,.landing-wrap>.btn-bubble::before{display:none}
+  .logo-mbti{font-size:clamp(3.4rem,5.4vw,4.6rem)}.logo-book,.logo-talk{font-size:clamp(3.1rem,5vw,4.2rem)}
+  .subtitle-banner{font-size:clamp(.97rem,1.3vw,1.1rem)}
+}
 @media(min-width:1024px){
   .inner{max-width:1160px;padding:32px 40px 64px}
   .kd-hero,.lib-hero-pad{padding-left:max(40px,calc((100vw - 1160px)/2 + 40px))!important;padding-right:max(40px,calc((100vw - 1160px)/2 + 40px))!important}
 
-  /* 랜딩: 왼쪽 로고·캐릭터, 오른쪽 버튼 */
-  .landing-wrap{max-width:1080px;display:grid;grid-template-columns:1fr 440px;grid-template-rows:auto auto auto 1fr;
-    column-gap:64px;align-items:center;justify-items:center;padding:64px 40px 48px;min-height:calc(100vh - 64px);align-content:center}
-  .landing-wrap>.logo-area{grid-column:1;grid-row:1}
-  .landing-wrap>.subtitle-banner{grid-column:1;grid-row:2}
-  .landing-wrap>.land-crew{grid-column:1;grid-row:3}
-  .landing-wrap>.land-crew-cap{grid-column:1;grid-row:4;align-self:start}
-  .landing-wrap>.btn-bubble{grid-column:2;grid-row:1/span 4}
-  .landing-wrap>.btn-bubble::after,.landing-wrap>.btn-bubble::before{display:none}
-  .landing-wrap .deco-shape{display:none}
-  .logo-mbti{font-size:4.6rem}.logo-book,.logo-talk{font-size:4.2rem}
-  .subtitle-banner{font-size:1.1rem}
 
   /* 유형 방: 안내·AI 상자를 나란히, 책은 넓게 */
   .cur-top{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start;margin-bottom:8px}
@@ -1863,11 +1873,17 @@ function renderLanding() {
     <div class="deco-shape shape-2"></div>
     <div class="deco-shape shape-3"></div>
     <div class="deco-shape shape-4"></div>
+    <div class="land-left">
     <div class="logo-area">
       <span class="logo-mbti">MBTI</span>
       <div class="logo-booktalk"><span class="logo-book">Book</span><span class="logo-talk">Talk</span></div>
     </div>
     <div class="subtitle-banner">같은 MBTI끼리 함께 나누는 책이야기</div>
+    <div class="land-crew" onclick="nav('select')" title="내 유형 캐릭터 만나러 가기">
+      ${['INTP','ISFJ','ENFP','ESTP','INFJ'].map((t,i)=>`<img class="land-av${i===2?' big':''}" style="--d:${i*0.25}s;border-color:${MBTI_DATA[t].color}" src="img/chars/${t}.webp" alt="${t} 캐릭터" onerror="this.style.display='none'">`).join('')}
+    </div>
+    <div class="land-crew-cap">16가지 유형 친구들이 기다리고 있어요 ✨</div>
+    </div>
     <div class="btn-bubble">
       <button class="main-btn btn-green" onclick="nav('test')">
         <div class="btn-icon">🔍</div>
@@ -1886,7 +1902,7 @@ function renderLanding() {
         <span class="btn-arr">›</span>
       </button>
       <button class="main-btn" style="background:linear-gradient(135deg,#0F766E,#0D9488)" onclick="nav('librarian')">
-        <div class="btn-icon">🔍</div>
+        <div class="btn-icon">💬</div>
         <div class="btn-text">
           <span class="btn-line1">AI 사서 · 자연어 검색</span>
           <span class="btn-line2">사서에게 물어보세요 Q&A</span>
@@ -1902,10 +1918,6 @@ function renderLanding() {
         <span class="btn-arr">›</span>
       </button>
     </div>
-    <div class="land-crew" onclick="nav('select')" title="내 유형 캐릭터 만나러 가기">
-      ${['INTP','ISFJ','ENFP','ESTP','INFJ'].map((t,i)=>`<img class="land-av${i===2?' big':''}" style="--d:${i*0.25}s;border-color:${MBTI_DATA[t].color}" src="img/chars/${t}.webp" alt="${t} 캐릭터" onerror="this.style.display='none'">`).join('')}
-    </div>
-    <div class="land-crew-cap">16가지 유형 친구들이 기다리고 있어요 ✨</div>
   </div>`;
   fitBtnText();
 }
