@@ -234,3 +234,26 @@ def test_yes24_info_prefers_matching_isbn_and_single_volume(monkeypatch):
     assert asyncio.run(main._yes24_info("책", "9780000000003"))["cover"] == "rev"   # 그 ISBN 판본
     assert asyncio.run(main._yes24_info("책", ""))["cover"] == "single"            # 세트보다 단권
     assert asyncio.run(main._yes24_info("", "9780000000009"))["cover"] == "wrong-product"  # 제목 없으면 ISBN 상세
+
+
+def test_yes24_info_retries_title_only_when_author_query_finds_only_sets(monkeypatch):
+    """'알사탕 백희나'처럼 저자를 붙이면 세트 상품만 나와 세트 표지가 걸리던 문제."""
+    from server import main
+    by_q = {
+        "알사탕 백희나": [{"title": "백희나 그림책 4종 세트", "isbn": "", "cover": "set", "desc": "", "link": ""}],
+        "알사탕": [
+            {"title": "알사탕 + 강아지똥 세트", "isbn": "", "cover": "set2", "desc": "", "link": ""},
+            {"title": "알사탕", "isbn": "9791198610614", "cover": "single", "desc": "d", "link": ""},
+        ],
+    }
+    calls = []
+
+    async def search(q, page, size):
+        calls.append(q)
+        return by_q.get(q, [])
+    monkeypatch.setattr(main, "_yes24_search", search)
+    main._book_info_cache.clear()
+    assert asyncio.run(main._yes24_info("알사탕 백희나", "9791198610614"))["cover"] == "single"
+    assert calls == ["알사탕 백희나", "알사탕"]
+    main._book_info_cache.clear()
+    assert asyncio.run(main._yes24_info("알사탕 백희나", ""))["cover"] == "single"   # ISBN 없어도 단권 우선
