@@ -189,3 +189,27 @@ def test_school_search_validates_and_trims(client, monkeypatch):
     assert r.status_code == 200
     assert r.json() == {"schools": [{"neisCode": "B100000379", "schoolName": "경복고등학교",
                                      "schoolLevel": "고등학교", "addr": "서울특별시 종로구", "provCode": "B10"}]}
+
+
+def test_answer_graph_links_books_and_suggests_shared_neighbours(graph_db):
+    db.upsert_item(rec_key="R5", question="또 다른 질문", subject="문학", answer_date="2025-06-01",
+                   answer="• 페미니즘의 도전 / 정희진, 교양인, 2013\n• 이갈리아의 딸들 / 게르드 브란튼베르그/ 황금가지, 1996")
+    qb.invalidate()
+    d = qb.answer_graph([{"title": "82년생 김지영"}, {"title": "그녀 이름은", "author": "조남주"},
+                         {"title": "없는 책 제목입니다"}])
+    assert [b["in_graph"] for b in d["books"]] == [True, True, False]
+    assert d["books"][0]["author"] == "조남주"
+    link = d["links"][0]
+    assert (link["a"], link["b"]) == (0, 1) and "같은 저자" in link["reasons"]
+    ext = {e["title"]: e for e in d["extra"]}
+    assert ext["페미니즘의 도전"]["from"] == [0, 1]       # 두 권과 함께 추천된 책이 앞에
+    assert d["extra"][0]["title"] == "페미니즘의 도전"
+    assert qb.graph()["books"][qb.norm("이갈리아의 딸들")]["author"] in ("게르드 브란튼베르그", "게르드 브란튼베르그 지음")
+
+
+def test_answer_graph_endpoint(client):
+    r = client.post("/api/librarian/answer-graph", json={"books": [{"title": "82년생 김지영", "author": "조남주"},
+                                                                   {"title": "이갈리아의 딸들"}]})
+    assert r.status_code == 200
+    assert len(r.json()["books"]) == 2
+    assert client.post("/api/librarian/answer-graph", json={"books": [{"title": " "}]}).status_code == 400

@@ -41,7 +41,7 @@ def _clean_title(t: str) -> str:
 
 
 def _clean_author(a: str) -> str:
-    a = a.split(";")[0].split("[")[0].strip()
+    a = re.split(r"[;\[/]", a)[0].strip()
     a = _AUTHOR_TAIL.sub("", a).strip()
     return a[:60]
 
@@ -221,3 +221,57 @@ def mentions(key: str, limit: int = 6, g: dict | None = None) -> list[dict]:
     metas = [g["qa_meta"][q] for q in node["qa"] if q in g["qa_meta"]]
     metas.sort(key=lambda m: m.get("answer_date", ""), reverse=True)
     return metas[:limit]
+
+
+def answer_graph(items: list[dict], extra: int = 8, g: dict | None = None) -> dict:
+    """사서 답변 하나에 나온 책들을 한 장의 관계 지도로.
+
+    - books: 답변 속 책(그래프에서 찾으면 저자·출판사·연도·추천 횟수를 채운다)
+    - links: 답변 속 책끼리의 관계(같은 저자, 다른 사서 답변에도 함께 추천)
+    - extra: 답변 속 책 여러 권과 이어진 책 — 다음에 읽을 만한 책(어느 책과 이어졌는지 from에 번호)
+    """
+    g = g or graph()
+    books, keys = [], []
+    for it in items[:12]:
+        title, author = str(it.get("title", "")).strip(), str(it.get("author", "")).strip()
+        if not norm(title):
+            continue
+        m = match(title, author, g=g)
+        k = m["key"] if m else ""
+        if k and k in keys:
+            continue
+        keys.append(k)
+        books.append({"title": title, "author": author or (m["author"] if m else ""),
+                      "publisher": m["publisher"] if m else "", "year": m["year"] if m else "",
+                      "mentions": m["mentions"] if m else 0, "in_graph": bool(m)})
+    links = []
+    for i in range(len(books)):
+        for j in range(i + 1, len(books)):
+            a, b = keys[i], keys[j]
+            if not a or not b:
+                continue
+            reasons = []
+            na, nb = norm(g["books"][a]["author"]), norm(g["books"][b]["author"])
+            if na and na == nb and g["books"][a]["author"] not in _GENERIC_AUTHORS:
+                reasons.append("같은 저자")
+            shared = len(set(g["books"][a]["qa"]) & set(g["books"][b]["qa"]))
+            if shared:
+                reasons.append(f"다른 사서 답변 {shared}건에도 함께 추천")
+            if reasons:
+                links.append({"a": i, "b": j, "reasons": reasons})
+    score: Counter = Counter()
+    src: dict[str, dict[int, str]] = defaultdict(dict)
+    picked = set(k for k in keys if k)
+    for i, k in enumerate(keys):
+        if not k:
+            continue
+        for r in related(k, limit=10, g=g):
+            if r["key"] in picked:
+                continue
+            score[r["key"]] += r["score"]
+            src[r["key"]][i] = r["reasons"][0] if r["reasons"] else ""
+    # 답변 속 책 여러 권과 이어진 책을 먼저
+    order = sorted(score, key=lambda k: (-len(src[k]), -score[k]))[:extra]
+    ext = [_public(g["books"][k], score=round(score[k], 3),
+                   **{"from": sorted(src[k]), "reason": next(iter(src[k].values()), "")}) for k in order]
+    return {"books": books, "links": links, "extra": ext}
