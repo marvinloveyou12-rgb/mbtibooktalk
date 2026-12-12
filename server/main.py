@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Query, Response, Header, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -26,6 +26,7 @@ from . import recommend_agent as _rec
 from . import agent_core as _core
 from . import community_store as _cs
 from . import search_stats as _stats
+from . import qa_sync as _qa_sync
 
 app = FastAPI(title="도서 큐레이션 API")
 
@@ -54,8 +55,26 @@ app.add_middleware(
 # ── 앱 시작 시 DB 초기화 + 인덱스 복구 ──────────────────────
 init_db()
 
+def _rebuild_indexes():
+    """Q&A가 늘었을 때 검색 인덱스(TF-IDF, 가능하면 시맨틱)를 다시 만든다."""
+    invalidate_cache()
+    _build_index()
+    try:
+        from .semantic_engine import build_index as _sem_build, invalidate_cache as _sem_inv, is_available
+        if is_available():
+            _sem_inv()
+            _sem_build()
+    except Exception as e:
+        print(f"[qa-sync] semantic index 재빌드 스킵: {e}")
+
+
 def _startup():
     _seed()
+    # 지난번까지 새로 모아 둔 Q&A를 되살린 뒤 인덱스를 만든다
+    try:
+        _qa_sync.restore()
+    except Exception as e:
+        print(f"[qa-sync] 복원 실패(seed만 사용): {e}")
     if _count_items() > 0:
         # word-level TF-IDF로 교체 후 첫 기동 시 기존 char_wb 캐시 자동 무효화
         from pathlib import Path as _P
@@ -80,6 +99,7 @@ def _startup():
                 _sem_build()
         except Exception as e:
             print(f"[startup] semantic index 빌드 스킵: {e}")
+    _qa_sync.start(_rebuild_indexes)
 
 _threading.Thread(target=_startup, daemon=True).start()
 print(f"[agent] 시작 상태: key={'있음' if _core.api_key_present() else '없음'} "
@@ -466,21 +486,12 @@ async def librarian_feedback(req: FeedbackRequest):
 
 
 @app.post("/api/crawl/start")
-async def crawl_start(force: bool = Query(False, description="True면 기존 답변까지 전수 재수집")):
-    if crawl_state["running"]:
+async def crawl_start(request: Request, force: bool = Query(False, description="True면 기존 답변까지 전수 재수집"),
+                      x_admin_key: str = Header("")):
+    """수집은 nl.go.kr에 부담을 주므로 관리자만 시작할 수 있다(관리자 페이지의 '지금 동기화')."""
+    _require_admin(request, x_admin_key)
+    if not _qa_sync.run_in_background("manual", force):
         return {"status": "already_running", **crawl_state}
-
-    def _rebuild():
-        invalidate_cache()
-        build_index()
-        try:
-            from .semantic_engine import build_index as _sem_build, invalidate_cache as _sem_inv
-            _sem_inv()
-            _sem_build()
-        except Exception as e:
-            print(f"[crawl] semantic index 재빌드 스킵: {e}")
-
-    asyncio.create_task(run_crawl(rebuild_index_fn=_rebuild, force=force))
     return {"status": "started", "force": force, **crawl_state}
 
 
@@ -524,6 +535,7 @@ async def librarian_stats():
         "db_count": count_items(),
         "crawl_stage": crawl_state["stage"],
         "crawl_running": crawl_state["running"],
+        **_qa_sync.public_info(),
     }
 
 
@@ -739,6 +751,24 @@ async def admin_delete(body: AdminDeleteIn, request: Request, x_admin_key: str =
     if not _cs.admin_delete(body.kind, body.group, body.id):
         raise HTTPException(status_code=404, detail="이미 삭제되었거나 없는 항목입니다.")
     return {"ok": True}
+
+
+# ── 사서 Q&A 동기화 (관리자) ─────────────────────────────────
+class QaSyncIn(BaseModel):
+    force: bool = False
+
+
+@app.get("/api/admin/qa-sync")
+async def admin_qa_sync_status(request: Request, x_admin_key: str = Header("")):
+    _require_admin(request, x_admin_key)
+    return _qa_sync.status()
+
+
+@app.post("/api/admin/qa-sync/run")
+async def admin_qa_sync_run(body: QaSyncIn, request: Request, x_admin_key: str = Header("")):
+    _require_admin(request, x_admin_key)
+    started = _qa_sync.run_in_background("manual", body.force)
+    return {"started": started, **_qa_sync.status()}
 
 
 # ── 검색·조회 통계 ─────────────────────────────────────────
