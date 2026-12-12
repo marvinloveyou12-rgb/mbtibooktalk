@@ -183,17 +183,29 @@ async def _yes24_info(q: str, isbn: str) -> dict:
     if key in _book_info_cache:
         return _book_info_cache[key]
     items = []
-    if q and isbn:
-        # 제목 검색 결과에서 그 ISBN 판본을 고른다 (ISBN 상세 조회는 다른 상품을 돌려줄 때가 있다)
-        found = await _yes24_search(q, 1, 20)
-        items = [b for b in found if b["isbn"] == isbn]
-    if not items and isbn and not q:
+    if isbn and not q:
         items = await _yes24_get("itemDetail", {"searchType": "ISBN13", "query": isbn})
-    if not items and q:
-        # 세트 상품(ISBN 없음, '세트'·'전N권')보다 단권을 우선한다
-        found = await _yes24_search(q, 1, 10)
-        single = [b for b in found if b["isbn"] and not _SET_RE.search(b.get("title", ""))]
-        items = single or [b for b in found if b["isbn"]] or found
+    if q:
+        # 제목 검색 결과에서 그 ISBN 판본(없으면 단권)을 고른다 — ISBN 상세 조회는 다른 상품을 돌려줄 때가 있다.
+        # '알사탕 백희나'처럼 저자·출판사를 붙이면 세트 상품만 나올 수 있어, 못 찾으면 끝 단어를 빼고 다시 찾는다.
+        words, queries = q.split(), [q]
+        while len(words) > 1 and len(queries) < 3:
+            words = words[:-1]
+            queries.append(" ".join(words))
+        pool = []
+        for qq in queries:
+            found = await _yes24_search(qq, 1, 20)
+            pool += found
+            if isbn:
+                items = [b for b in found if b["isbn"] == isbn]
+                if items:
+                    break
+            elif any(b["isbn"] and not _SET_RE.search(b.get("title", "")) for b in found):
+                break
+        if not items:
+            # 세트 상품(ISBN 없음, '세트'·'전N권')보다 단권을 우선한다
+            single = [b for b in pool if b["isbn"] and not _SET_RE.search(b.get("title", ""))]
+            items = single or [b for b in pool if b["isbn"]] or pool
     b = items[0] if items else {}
     info = {"cover": b.get("cover", ""), "desc": b.get("desc", ""), "link": b.get("link", "")}
     if len(_book_info_cache) > 5000:
