@@ -836,12 +836,34 @@ img{max-width:100%}
   .an-card{display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:12px;row-gap:3px;align-items:start;padding:9px}
   .an-card>:first-child{grid-row:1 / span 4}
   .an-acts{flex-direction:row;margin-top:4px}
-  .an-acts button,.an-acts a{flex:1;min-height:38px;font-size:.72rem}
+  .an-acts button,.an-acts a{flex:1;min-height:40px;font-size:.72rem}
+  .an-net .kd-node{width:16.5%}
+  .an-net .kd-node.out{width:11.5%}
+  .an-q{width:17%}
+  .an-ext .an-sch{min-width:40px;min-height:40px;justify-content:center}
 }
 @media(max-width:420px){
   .an-net .kd-node.out .kd-nt{display:none}
   .an-net .kd-nt{font-size:.5rem}
   .an-q{font-size:.5rem}.an-q b{font-size:.8rem}
+}
+
+/* 유형 방 연령별 추천 도서 — 네 권이 한 줄(모바일 2×2), 카드 높이를 맞춘다 */
+.cur-age-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.cur-age-head b{font-size:.95rem}
+.cur-age-head span{font-size:.74rem;color:var(--gray)}
+.cur-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+.cur-grid .book-card{display:flex;flex-direction:column}
+.cur-grid .book-info{flex:1;display:flex;flex-direction:column}
+.cur-grid .book-title{min-height:2.8em}
+.cur-grid .reason-snip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.age-badge{position:absolute;top:8px;left:8px;z-index:2;font-size:.68rem;font-weight:800;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.18);letter-spacing:-.01em}
+.age-k1{background:#FEF3C7;color:#92400E}
+.age-k2{background:#D1FAE5;color:#065F46}
+.age-t{background:#DBEAFE;color:#1E40AF}
+.age-a{background:#EDE9FE;color:#5B21B6}
+@media(min-width:768px){
+  .cur-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px}
 }
 /* 우리 학교 설정 */
 .sch-modal{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1310,7 +1332,8 @@ async function getCover(query, isbn) {
 
   /* 1순위: YES24 키워드 검색 — 제목+저자 → 한국 도서 표지 정확도 최고 */
   if (query && !url) {
-    url = (await _yes24Info(query, '')).cover || '';
+    /* ISBN도 알면 검색 결과에서 그 판본을 고른다(서버가 세트 상품은 뒤로 미룬다) */
+    url = (await _yes24Info(query, isbn || '')).cover || '';
   }
 
   /* 2순위: YES24 상품 상세 — ISBN 직접 조회 (query 없을 때) */
@@ -2175,7 +2198,7 @@ function renderRoom() {
           MBTI 16유형별 <strong>핵심 인지 기능(Cognitive Functions) 이론</strong>을 바탕으로, 각 유형의 지배적 사고·감정·인식 방식과 도서의 핵심 메시지를 매칭하여 선정했습니다.<br>
           <span style="display:inline-block;margin-top:6px"><strong>① 인지 기능 부합도</strong> — 해당 유형의 주기능(Dominant)·부기능(Auxiliary)과 책의 핵심 주제 일치 여부</span><br>
           <strong>② 가치관·관심 영역</strong> — 유형별 선호 사고 방식(분석/공감/실행/탐구)과 도서 내용의 연관성<br>
-          <strong>③ 국내 독자 접근성</strong> — 2019–2024년 출간·번역본 중 국내 독자 평점·판매 지표 반영
+          <strong>③ 연령별 균형</strong> — 초등 저학년·초등 고학년·중고등·성인 한 권씩, 국내에서 구하기 쉬운 책
         </div>
         <div style="font-size:.83rem;color:var(--gray);line-height:1.6;background:var(--white);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-sm);border-left:4px solid ${d.color}">
           <strong style="color:${d.color}">📌 ${state.type} 선정 기준</strong><br>${d.selectReason}
@@ -2188,7 +2211,8 @@ function renderRoom() {
         <button class="form-sub" id="aiRecBtn" style="background:${d.color}" onclick="askAiRec()">✨ AI 맞춤 추천 받기</button>
         <div id="aiRecResult"></div>
       </div></div>
-      <div class="book-grid" id="curatedGrid"></div>
+      <div class="cur-age-head"><b>📚 ${state.type} 연령별 추천 도서</b><span>초등 저학년 · 초등 고학년 · 중고등 · 성인</span></div>
+      <div class="book-grid cur-grid" id="curatedGrid"></div>
     </div>
 
     <!-- community tab -->
@@ -2279,11 +2303,9 @@ function renderRoom() {
 
   // render curated — htc_* 누적 하트순 정렬
   const grid=document.getElementById('curatedGrid');
-  const sortedCurated=[...MBTI_DATA[state.type].books]
-    .map((b,i)=>({b,i,cnt:lsGet('htc_'+(b.isbn||b.title||''),0)}))
-    .sort((a,z)=>z.cnt-a.cnt||a.i-z.i);
-  sortedCurated.forEach(({b},rank)=>{
-    const card=makeCard(b,'curated',null,rank);
+  /* 연령 순서(초등 저학년 → 초등 고학년 → 중고등 → 성인)로 고정 */
+  MBTI_DATA[state.type].books.forEach(b=>{
+    const card=makeCard(b,'curated');
     grid.appendChild(card);
     fetchCover(card.querySelector('.cover-wrap'),b.isbn,b.query||b.title);
   });
@@ -2335,12 +2357,15 @@ function renderCommunity(books) {
   wrap.appendChild(grid);
 }
 
+const AGE_CLS={'초등 저학년':'k1','초등 고학년':'k2','중고등':'t','성인':'a'};
 function makeCard(book, source, recId, rank) {
   const hk='ht_'+(source==='user'?'r_'+state.type+'_'+(recId||book.isbn||book.title):book.isbn||book.title||'');
   const hearted=lsGet(hk,false);
   const hearts=source==='curated'?lsGet('htc_'+(book.isbn||book.title||''),0):(book.hearts||0);
   let rankHtml='';
-  if(source==='curated'&&rank!=null){
+  if(source==='curated'&&book.age){
+    rankHtml=`<div class="age-badge age-${AGE_CLS[book.age]||'a'}">${_e(book.age)}</div>`;
+  } else if(source==='curated'&&rank!=null){
     const medals=['🥇','🥈','🥉'];
     const cls=rank<3?['gold','silver','bronze'][rank]:'normal';
     rankHtml=`<div class="rank-badge ${cls}">${rank<3?medals[rank]:rank+1}</div>`;
@@ -3028,12 +3053,13 @@ async function libAnswerBooksHydrate(){
 }
 function anNet(d, question){
   const inner=d.books.slice(0,8), n=inner.length, ext=d.extra.slice(0,8);
-  const P={}; inner.forEach((b,i)=>{const t=-Math.PI/2+i*2*Math.PI/n; P[i]={x:50+25*Math.cos(t),y:50+25*Math.sin(t),t};});
+  const sm=window.innerWidth<=520, RI=sm?22:24, RO=sm?43:44;  /* 좁은 화면: 표지를 키우고 두 고리가 겹치지 않게 */
+  const P={}; inner.forEach((b,i)=>{const t=-Math.PI/2+i*2*Math.PI/n; P[i]={x:50+RI*Math.cos(t),y:50+RI*Math.sin(t),t};});
   // 바깥 책은 이어진 답변 속 책들의 방향 평균에 가깝게 놓는다(선이 덜 꼬이게)
   const want=ext.map(e=>{const xs=e.from.filter(i=>P[i]); const sx=xs.reduce((a,i)=>a+Math.cos(P[i].t),0), sy=xs.reduce((a,i)=>a+Math.sin(P[i].t),0); return Math.atan2(sy,sx);});
   const order=ext.map((e,i)=>i).sort((a,b)=>want[a]-want[b]);
   const m=ext.length, base=m?want[order[0]]:0, O={};
-  order.forEach((ei,k)=>{const t=base+k*2*Math.PI/Math.max(m,1); O[ei]={x:50+43*Math.cos(t),y:50+43*Math.sin(t),t};});
+  order.forEach((ei,k)=>{const t=base+k*2*Math.PI/Math.max(m,1); O[ei]={x:50+RO*Math.cos(t),y:50+RO*Math.sin(t),t};});
   let lines='';
   inner.forEach((b,i)=>{ lines+=`<line x1="50" y1="50" x2="${P[i].x}" y2="${P[i].y}" stroke="#94A3B8" stroke-width=".45" stroke-dasharray="1.2 1"/>`; });
   d.links.forEach(l=>{ if(!P[l.a]||!P[l.b]) return; const same=l.reasons.includes('같은 저자');
@@ -3097,7 +3123,7 @@ function renderDetail() {
       <div class="detail-title">${_e(b.title)||'알 수 없는 책'}</div>
       <div class="detail-author">${_e(b.author)}</div>
       <div class="detail-pub">${_e(b.publisher)}</div>
-      ${MBTI_DATA[fromType]?`<div class="detail-from" style="--c:${d.color}"><img src="img/chars/${fromType}.webp" alt="" onerror="this.style.display='none'">${fromType} ${d.name} 방의 추천 책</div>`:''}
+      ${MBTI_DATA[fromType]?`<div class="detail-from" style="--c:${d.color}"><img src="img/chars/${fromType}.webp" alt="" onerror="this.style.display='none'">${fromType} ${d.name} 방의 추천 책${b.age?` · ${_e(b.age)}`:''}</div>`:''}
       <button class="heart-big${localHearted?' hearted':''}" id="heartBig" onclick="toggleDetailHeart(${_e(JSON.stringify(bk))},${isCurated},${_e(JSON.stringify(bookKey))})">
         ${localHearted?'❤️':'🤍'} <span id="hdCount">${localCount}</span> 하트
       </button>
@@ -3151,12 +3177,11 @@ async function _loadDesc(b) {
   if (!el) return;
   const q = (b.title||'') + ' ' + (b.author||'');
 
-  /* 1순위: YES24 상품 상세 (ISBN) */
-  let desc = '';
-  if (b.isbn) desc = (await _yes24Info('', b.isbn)).desc || '';
+  /* 1순위: YES24 제목 검색에서 그 ISBN 판본 (ISBN 상세 조회는 다른 상품이 나올 때가 있어 검색을 먼저) */
+  let desc = (await _yes24Info(q.trim(), b.isbn || '')).desc || '';
 
-  /* 2순위: YES24 상품 검색 (키워드) */
-  if (!desc) desc = (await _yes24Info(q, '')).desc || '';
+  /* 2순위: YES24 상품 상세 (ISBN) */
+  if (!desc && b.isbn) desc = (await _yes24Info('', b.isbn)).desc || '';
 
   /* 3순위: Google Books */
   if (!desc) {

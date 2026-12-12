@@ -213,3 +213,24 @@ def test_answer_graph_endpoint(client):
     assert r.status_code == 200
     assert len(r.json()["books"]) == 2
     assert client.post("/api/librarian/answer-graph", json={"books": [{"title": " "}]}).status_code == 400
+
+
+def test_yes24_info_prefers_matching_isbn_and_single_volume(monkeypatch):
+    from server import main
+    found = [
+        {"title": "책 세트 (전6권)", "isbn": "9780000000001", "cover": "set", "desc": "", "link": ""},
+        {"title": "책", "isbn": "9780000000002", "cover": "single", "desc": "d", "link": ""},
+        {"title": "책 (개정판)", "isbn": "9780000000003", "cover": "rev", "desc": "", "link": ""},
+    ]
+
+    async def search(q, page, size):
+        return found
+
+    async def detail(*a, **k):
+        return [{"cover": "wrong-product", "desc": "", "link": ""}]
+    monkeypatch.setattr(main, "_yes24_search", search)
+    monkeypatch.setattr(main, "_yes24_get", detail)
+    main._book_info_cache.clear()
+    assert asyncio.run(main._yes24_info("책", "9780000000003"))["cover"] == "rev"   # 그 ISBN 판본
+    assert asyncio.run(main._yes24_info("책", ""))["cover"] == "single"            # 세트보다 단권
+    assert asyncio.run(main._yes24_info("", "9780000000009"))["cover"] == "wrong-product"  # 제목 없으면 ISBN 상세

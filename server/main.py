@@ -175,17 +175,25 @@ async def _yes24_search(q: str, page: int = 1, page_size: int = 50) -> list[dict
 _book_info_cache: dict[str, dict] = {}
 
 
+_SET_RE = re.compile(r"세트|\(전\s*\d+권\)|전\d+권|시리즈")
+
+
 async def _yes24_info(q: str, isbn: str) -> dict:
-    key = isbn or q
+    key = f"{isbn}|{q}"
     if key in _book_info_cache:
         return _book_info_cache[key]
     items = []
-    if isbn:
+    if q and isbn:
+        # 제목 검색 결과에서 그 ISBN 판본을 고른다 (ISBN 상세 조회는 다른 상품을 돌려줄 때가 있다)
+        found = await _yes24_search(q, 1, 20)
+        items = [b for b in found if b["isbn"] == isbn]
+    if not items and isbn and not q:
         items = await _yes24_get("itemDetail", {"searchType": "ISBN13", "query": isbn})
     if not items and q:
-        # 세트 상품은 ISBN이 비어 있어 단권보다 앞에 나오는 경우가 많으므로 단권을 우선한다
+        # 세트 상품(ISBN 없음, '세트'·'전N권')보다 단권을 우선한다
         found = await _yes24_search(q, 1, 10)
-        items = [b for b in found if b["isbn"]] or found
+        single = [b for b in found if b["isbn"] and not _SET_RE.search(b.get("title", ""))]
+        items = single or [b for b in found if b["isbn"]] or found
     b = items[0] if items else {}
     info = {"cover": b.get("cover", ""), "desc": b.get("desc", ""), "link": b.get("link", "")}
     if len(_book_info_cache) > 5000:
