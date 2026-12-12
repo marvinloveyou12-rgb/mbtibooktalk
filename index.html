@@ -1313,7 +1313,7 @@ function renderLibrarian() {
   <div class="lib-hero-pad" style="background:linear-gradient(135deg,#0F766E,#0D9488);padding:28px 24px 24px;color:#fff;border-radius:0 0 24px 24px">
     <div style="font-size:2.2rem;margin-bottom:8px">📖</div>
     <div style="font-family:'Black Han Sans',sans-serif;font-size:1.6rem;margin-bottom:6px">사서에게 물어보세요</div>
-    <div style="font-size:.87rem;opacity:.9;line-height:1.55">국립중앙도서관 Q&A DB + 정보나루 DB<br>자연어로 무엇이든 물어보세요</div>
+    <div style="font-size:.87rem;opacity:.9;line-height:1.55">국립중앙도서관 사서 Q&A + 정보나루 대출 통계(실시간)<br>자연어로 무엇이든 물어보세요</div>
   </div>
   <div class="inner" style="padding-top:20px">
     <div id="libCrawlStatus"></div>
@@ -1348,23 +1348,20 @@ async function libCheckStatus() {
     if(!res.ok) throw new Error();
     const d = await res.json();
 
-    if(d.db_count === 0 && !d.crawl_running) {
+    if(d.db_count === 0) {
       box.innerHTML=`
         <div class="lib-crawl-card">
-          <div class="lib-crawl-title">📥 지식정보 DB 초기 수집 필요</div>
+          <div class="lib-crawl-title">📥 사서 Q&A 데이터 준비 중</div>
           <div class="lib-crawl-desc">
-            국립중앙도서관 사서 Q&A 데이터 <strong>약 5,910건</strong>을 처음 한 번만 수집합니다.<br>
-            수집 후 로컬 DB에 저장되어 빠른 검색이 가능합니다.
+            국립중앙도서관 사서 Q&A를 ${d.crawl_running ? '받아오는 중이에요' : '아직 불러오지 못했어요'}.<br>잠시 후 다시 열어 주세요.
           </div>
-          <button class="lib-crawl-btn" onclick="libStartCrawl(this)">🔄 DB 수집 시작</button>
         </div>`;
-    } else if(d.crawl_running) {
-      box.innerHTML=`<div class="lib-progress" id="libProgressBox">수집 중... <span id="libProgressMsg"></span>
-        <div class="lib-progress-bar"><div class="lib-progress-fill" id="libProgressFill" style="width:5%"></div></div></div>`;
-      libPollCrawl();
     } else {
+      const ls = d.last_sync ? new Date(d.last_sync) : null;
+      const lsTxt = ls && !isNaN(ls) ? ` · ${ls.getMonth()+1}월 ${ls.getDate()}일 업데이트` : '';
       box.innerHTML=`<div style="font-size:.78rem;color:#0F766E;margin-bottom:12px;padding:6px 10px;background:#F0FDFA;border-radius:8px">
-        ✅ DB 수집 완료 · <strong>${d.db_count.toLocaleString()}건</strong> · 자연어 검색 가능</div>`;
+        ✅ 국립중앙도서관 사서 Q&A <strong>${d.db_count.toLocaleString()}건</strong>${lsTxt}${d.crawl_running ? ' · 새 Q&A 받아오는 중' : ''}
+        ${d.data4lib ? ' · 정보나루 대출 통계 연결' : ''} · 자연어 검색 가능</div>`;
     }
   } catch(e) {
     const isLocal = window.location.hostname === 'localhost'
@@ -1387,39 +1384,7 @@ async function libCheckStatus() {
   }
 }
 
-async function libStartCrawl(btn) {
-  btn.disabled = true;
-  btn.textContent = '수집 시작 중...';
-  try {
-    await fetch(`${LIB.API_BASE}/api/crawl/start`, {method:'POST'});
-    document.getElementById('libCrawlStatus').innerHTML=`
-      <div class="lib-progress" id="libProgressBox">수집 시작됨
-        <div class="lib-progress-bar"><div class="lib-progress-fill" id="libProgressFill" style="width:2%"></div></div></div>`;
-    libPollCrawl();
-  } catch(e) {
-    btn.disabled = false;
-    btn.textContent = '🔄 DB 수집 시작';
-  }
-}
-
-function libPollCrawl() {
-  if(LIB.pollTimer) clearInterval(LIB.pollTimer);
-  LIB.pollTimer = setInterval(async () => {
-    try {
-      const res = await fetch(`${LIB.API_BASE}/api/crawl/status`);
-      const d = await res.json();
-      const msgEl = document.getElementById('libProgressMsg');
-      const fillEl = document.getElementById('libProgressFill');
-      const boxEl  = document.getElementById('libProgressBox');
-      if(msgEl) msgEl.textContent = d.message || '';
-      if(fillEl && d.total > 0) fillEl.style.width = Math.round(d.done/d.total*100)+'%';
-      if(!d.crawl_running) {
-        clearInterval(LIB.pollTimer);
-        libCheckStatus();
-      }
-    } catch(e) { clearInterval(LIB.pollTimer); }
-  }, 2500);
-}
+/* Q&A 수집은 서버가 매일 자동으로 하고, 관리자 페이지에서 바로 돌릴 수도 있다 */
 
 function libQuick(q) {
   const ta = document.getElementById('libInput');

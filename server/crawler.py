@@ -107,7 +107,7 @@ async def _fetch_detail(client: httpx.AsyncClient, rec_key: str, subject: str) -
 
 
 async def run_crawl(rebuild_index_fn=None, force: bool = False,
-                    max_pages: int = 200) -> None:
+                    max_pages: int = 200) -> list[dict]:
     """전수/증분 크롤. force=True 인 경우 기존 rec_key도 재수집.
 
     Parameters
@@ -118,15 +118,20 @@ async def run_crawl(rebuild_index_fn=None, force: bool = False,
         True면 기존 항목도 전수 재수집(답변 갱신분 반영)
     max_pages : int
         목록 페이지 순회 안전 한도(무한 루프 방지)
+
+    Returns
+    -------
+    이번에 저장한 Q&A 목록 (qa_sync가 백업에 쓴다)
     """
     from .database import upsert_item, get_known_keys
 
-    crawl_state.update({"running": True, "done": 0, "errors": 0,
+    crawl_state.update({"running": True, "done": 0, "errors": 0, "listed": 0,
                         "stage": "listing",
                         "message": ("전수 재수집 시작..." if force else "신규 수집 시작...")})
 
     known = get_known_keys() if not force else set()
     all_items: list[dict] = []
+    saved: list[dict] = []
     empty_streak = 0  # 연속 빈 응답 카운터
 
     async with httpx.AsyncClient() as client:
@@ -149,6 +154,7 @@ async def run_crawl(rebuild_index_fn=None, force: bool = False,
             await asyncio.sleep(0.3)
 
         # Step 2: fetch details (force 시 전수, 아니면 신규만)
+        crawl_state["listed"] = len(all_items)
         target_items = all_items if force else [i for i in all_items if i["rec_key"] not in known]
         crawl_state.update({
             "total": len(target_items),
@@ -165,6 +171,7 @@ async def run_crawl(rebuild_index_fn=None, force: bool = False,
                 detail = await _fetch_detail(client, item["rec_key"], item["subject"])
                 if detail and (detail["question"] or detail["answer"]):
                     upsert_item(**detail)
+                    saved.append(detail)
                     crawl_state["done"] += 1
                 else:
                     crawl_state["errors"] += 1
@@ -178,8 +185,9 @@ async def run_crawl(rebuild_index_fn=None, force: bool = False,
     # Step 3: rebuild vector index
     crawl_state["stage"] = "indexing"
     crawl_state["message"] = "벡터 인덱스 빌드 중..."
-    if rebuild_index_fn:
+    if rebuild_index_fn and saved:  # 새로 저장한 것이 없으면 재빌드하지 않는다
         await asyncio.get_event_loop().run_in_executor(None, rebuild_index_fn)
 
     crawl_state.update({"running": False, "stage": "complete",
                         "message": f"완료: {crawl_state['done']}건 수집"})
+    return saved
