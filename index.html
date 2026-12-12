@@ -784,6 +784,13 @@ img{max-width:100%}
 .lb-chips button:hover{background:#F0FDFA}
 .lb-chips button i{font-style:normal;color:#6B7280;margin-left:4px;font-size:.66rem}
 .lb-none{font-size:.76rem;color:#9CA3AF;padding:6px 0}
+.lb-more{display:none;border:none;background:none;color:#0F766E;font-weight:700;font-family:inherit;font-size:.8rem;padding:6px 4px;margin:-8px 0 6px;cursor:pointer;min-height:36px}
+@media(max-width:640px){
+  /* 좁은 화면: 선 이름표는 표지에 가려 읽기 어려워 숨기고 색·범례·아래 목록으로 관계를 보여 준다 */
+  #lbModal .kd-elabel{display:none}
+  #lbDesc.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:0;border-bottom:12px solid #FAFAF9}
+  .lb-more.on{display:block}
+}
 .kd-links{flex-wrap:wrap}
 .kd-links a.sch{flex-basis:100%;background:#F0FDFA;color:#0F766E;border:1px solid #99F6E4}
 .sch-note{font-size:.7rem;color:#6B7280;margin-top:6px;text-align:right}
@@ -2832,6 +2839,11 @@ const LB = {q:'', seq:0};
 function lbCover(title, author){
   return `<div class="kd-cv" data-isbn="" data-q="${kEsc((title+' '+(author||'')).trim())}"><div class="cover-ph">${kEsc(title)}</div></div>`;
 }
+function lbToggleDesc(){
+  const el=document.getElementById('lbDesc'), b=document.getElementById('lbMore'); if(!el||!b) return;
+  const open=el.classList.toggle('clamp')===false;
+  b.textContent=open?'접기 ▴':'책 소개 더 보기 ▾'; b.setAttribute('aria-expanded', open);
+}
 function lbClose(){ const m=document.getElementById('lbModal'); if(m) m.remove(); LB.seq++; if(!document.getElementById('kdModal')) document.body.style.overflow=''; }
 function lbEdge(r){
   if(r.reasons.includes('같은 저자')) return {c:'#EC4899', l:'같은 저자'};
@@ -2889,6 +2901,7 @@ async function libBookOpen(title, author){
           <div class="kd-tags">${d.book?`<span>사서 답변 ${b.mentions}건에서 추천</span>`:'<span class="kw">사서 답변 도서 목록 밖의 책</span>'}${d.book&&d.book.score<1?`<span class="kw">퍼지 매칭 ${Math.round(d.book.score*100)}%</span>`:''}</div>
         </div></div>
       <div class="kd-intro" id="lbDesc">책 소개를 불러오는 중…</div>
+      <button type="button" class="lb-more" id="lbMore" aria-expanded="false" onclick="lbToggleDesc()">책 소개 더 보기 ▾</button>
       <div class="kd-links"><a class="y" href="${yes24Url('',q)}" target="_blank" rel="noopener">YES24에서 보기</a><a class="sch" href="#" data-sch="${kEsc(name)}"><span class="sch-label">${schLabel()}</span></a></div>
       ${schNote()}
       <div class="lb-ai" id="lbAi" aria-live="polite"><h4>🤖 AI 사서 Agent의 안내</h4><p class="lb-wait">도서 그래프와 사서 Q&amp;A를 살펴보는 중이에요… (최대 40초)</p></div>
@@ -2905,7 +2918,8 @@ async function libBookOpen(title, author){
     </div></div>`;
   sheet.scrollTop=0;
   kHydrateCovers(m);
-  _yes24Info(q,'').then(i=>{ const el=seq===LB.seq&&document.getElementById('lbDesc'); if(el) el.textContent=(i&&i.desc)||'온라인 서점 책 소개를 찾지 못했어요.'; });
+  _yes24Info(q,'').then(i=>{ const el=seq===LB.seq&&document.getElementById('lbDesc'); if(!el) return; const t=(i&&i.desc)||'온라인 서점 책 소개를 찾지 못했어요.'; el.textContent=t;
+    if(t.length>160){ el.classList.add('clamp'); document.getElementById('lbMore')?.classList.add('on'); } });
   fetch(API_BASE+'/api/librarian/book/guide',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({title:name, author:au, question:LB.q})})
     .then(r=>r.ok?r.json():Promise.reject())
