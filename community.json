@@ -38,6 +38,19 @@
     "userKey": "u5gy4lluwmd8mwo83en0",
     "createdAt": "2026-12-12T10:56:02+09:00"
    }
+  ],
+  "ISFJ": [
+   {
+    "id": "6f8b0795a628",
+    "title": "모순",
+    "author": "양귀자 저",
+    "isbn": "9788998441012",
+    "cover": "https://image.yes24.com/goods/8759796/L",
+    "publisher": "쓰다",
+    "review": "",
+    "userKey": "uzkjjlvkii7mxjza24h",
+    "createdAt": "2026-12-12T14:32:20+09:00"
+   }
   ]
  },
  "reviews": {
@@ -100,6 +113,9 @@
   ],
   "ESFP": [
    "u4sd4w0amgi7mxjwb344"
+  ],
+  "ISFJ": [
+   "uzkjjlvkii7mxjza24h"
   ]
  },
  "deleted": {}
