@@ -884,6 +884,24 @@ async def librarian_book(title: str = Query(..., max_length=120), author: str = 
     return out
 
 
+class AnswerBook(BaseModel):
+    title: str
+    author: str = ""
+
+
+class AnswerGraphIn(BaseModel):
+    books: list[AnswerBook]
+
+
+@app.post("/api/librarian/answer-graph")
+async def librarian_answer_graph(body: AnswerGraphIn):
+    """사서 답변에 나온 책들을 한 장의 관계 지도로 — 책끼리의 관계 + 여러 권과 이어진 다음 책."""
+    items = [{"title": b.title.strip()[:120], "author": b.author.strip()[:60]} for b in body.books[:12]]
+    if not any(_qb.norm(i["title"]) for i in items):
+        raise HTTPException(status_code=400, detail="책 제목이 필요해요.")
+    return await _core.run_blocking(_qb.answer_graph, items)
+
+
 class BookGuideIn(BaseModel):
     title: str
     author: str = ""
